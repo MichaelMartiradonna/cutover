@@ -188,6 +188,7 @@ Sign-off for a real cutover follows [RUNBOOK.md](RUNBOOK.md): pre-checks, dry ru
 - **SQL validation & reconciliation cross-check:** [sql/README.md](sql/README.md) — 10 SQLite queries matching `validate.py`'s `rejects.csv` record for record (12/12) and diffing raw vs. reviewed files.
 - **AWS EC2 + least-privilege IAM runbook:** [deploy/aws.md](deploy/aws.md) — Amazon Linux 2023 SSH deployment with [deploy/iam-policy.json](deploy/iam-policy.json) scoped to one S3 prefix, verified upload (`Verdict: PASS`), and `AccessDenied` boundary checks.
 - **Salesforce CRM destination example:** [destinations/salesforce/README.md](destinations/salesforce/README.md) — `Tenant_Lease__c` custom object metadata, `No_Future_Move_In_Date` validation rule, 200-row Data Import Wizard load (`0` failed), and reconciled status report/dashboard (`109` active, `47` vacant, `44` notice).
+- **AI in a box (a model drafts, a person approves):** [ai/README.md](ai/README.md): a local model (`qwen2.5:7b` via Ollama) drafts the rules and mapping for a synthetic hospital-style HR/staffing export from a column profile, never from records. Cutover refuses the drafts until a named person approves them, and again if anything changes after approval. On the example, review fixed two model mistakes that would have let 4 bad records through.
 
 ## What it refuses to do
 

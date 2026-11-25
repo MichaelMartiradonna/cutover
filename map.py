@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 import validate
-from validate import RulesError, _mapping, _string_list
+from validate import RulesError, _mapping, _string_list, approved
 
 
 MAPPING_KEYS = {"source_header", "target_header", "columns", "constants", "drop"}
@@ -38,6 +38,7 @@ class MapRejected(ValueError):
 
 def parse_mapping(document: object) -> Mapping:
     """Check the mapping's shape strictly. Anything unexpected is a configuration error."""
+    document = approved(document)
     if not isinstance(document, dict):
         raise RulesError(f"Mapping file must be a mapping with keys {', '.join(sorted(MAPPING_KEYS))}.")
     top = document

@@ -1,0 +1,13 @@
+# Import layout of a fictional new HR/staffing system. Written by the implementation team from the
+# destination's import spec, not by the model. The model uses the descriptions to match columns.
+columns:
+  - {name: employee_id, description: "Employee number; unique per employee"}
+  - {name: full_name, description: "Employee name as 'Last, First'"}
+  - {name: department, description: "Department or unit"}
+  - {name: job_code, description: "Job code"}
+  - {name: hire_date, description: "Date of hire, YYYY-MM-DD"}
+  - {name: employment_status, description: "Employment status"}
+  - {name: fte, description: "Full-time equivalent, e.g. 1.0"}
+  - {name: shift, description: "Usual shift"}
+  - {name: license_expires, description: "Professional license expiry, YYYY-MM-DD; blank when the role needs none"}
+  - {name: source_system, description: "Name of the legacy system the record came from; the same on every row"}

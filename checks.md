@@ -66,3 +66,4 @@ Each stage is one command, fail-closed, writing into the run directory. Rule IDs
 - No stage transforms, trims, recases, fills, dedupes, or reinterprets a value. The mapping has no expressions.
 - Every stage refuses to overwrite its own output files; validate refuses an existing directory.
 - The read-only viewer displays a run; it never verifies, approves, or changes anything.
+- Approval gate (`approval.py`): a rules or mapping file with an `approval:` block (every file `ai/draft.py` writes) is refused with exit 2, before any output, unless `approved: true`, `approved_by` is non-blank, `approved_on` is a date, and `content_sha256` equals the SHA-256 of the file's content (canonical JSON of everything except the approval block). Applied by validate, map and reconcile. A file without an approval block is hand-written and loads as before. `python -m ai.approve FILE --by NAME` is the only supported way to approve; it refuses a file the stages would refuse.

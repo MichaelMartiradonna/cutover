@@ -29,6 +29,7 @@
 ## File layout
 - `validate.py`, `map.py`, `reconcile.py`, `upload_s3.py`: the four stages. `viewer.py`: read-only, single-page viewer of a run directory on `127.0.0.1`; shows clean rows, reject rows, checksums, and, when present, target rows, the mapping report, `reconciliation.md`, and `upload_report.md`. It never runs a stage or changes files.
 - `rules/tenants.yaml` (the original five checks as configuration; the default), `rules/parts.yaml`.
+- `approval.py`: the approval gate every stage applies to rules and mapping files; a model-drafted file runs only after a named person approved its exact content. `ai/`: the local-model drafter, the column profiler and the approve command ([ai/README.md](ai/README.md)). The model never reads a record or runs a stage.
 - `mappings/tenants_appfolio_to_import.yaml`, `mappings/parts_legacy_to_cloud.yaml`.
 - `data/fake_tenants.csv`, `data/accepted.csv`: the original small fixtures. `data/examples/*.csv`: generated 200-row tenant and 150-row parts examples, raw (with faults) and `_reviewed`. `tools/make_examples.py`: the seeded generator; its docstring documents every fault.
 - `tests/`: `test_validate.py` (the three original tests, unchanged), `test_rules_config.py`, `test_make_examples.py`, `test_map.py`, `test_reconcile.py`, `test_upload_s3.py` (moto-mocked S3 when installed, plus an in-memory stub that always runs).

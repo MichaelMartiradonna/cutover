@@ -1,0 +1,24 @@
+# DRAFT rules for hr_staffing_120.csv, written by qwen2.5:7b (Ollama, local) from a column profile (no records).
+# Cutover refuses to use this file until a person reviews every line, fixes anything wrong, and approves it:
+#   python -m ai.approve THIS_FILE --by "Your Name"
+# Changing any rule or column after approval cancels the approval until it is approved again.
+# MODEL NOTE: Check that 'Emp Status' values are correctly categorized and that 'Badge Notes' are not needed in the target system.
+approval:
+  drafted_by: qwen2.5:7b (Ollama, local)
+  drafted_on: '2026-11-25'
+  approved: false
+  approved_by: ''
+  approved_on: ''
+  content_sha256: ''
+header: [EmpNo, Emp Name, Dept, Job Code, Hire Dt, Emp Status, FTE, Shift, License Exp, Badge Notes]
+required: [EmpNo, Emp Name, Dept, Job Code, Hire Dt, Emp Status, FTE, Shift]
+dates:
+- {field: Hire Dt, max: today}
+enums:
+- field: Emp Status
+  allowed: [Active, Per Diem, Leave, Terminated, active, LOA]
+- field: Shift
+  allowed: [Day, Evening, Night]
+unique:
+- [EmpNo, Emp Name]
+encoding: utf-8-no-bom

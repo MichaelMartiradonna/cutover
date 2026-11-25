@@ -11,6 +11,8 @@ from datetime import date
 from pathlib import Path
 from typing import NamedTuple
 
+import approval
+
 
 DEFAULT_RULES = Path(__file__).resolve().parent / "rules" / "tenants.yaml"
 RULE_KEYS = {"header", "required", "dates", "enums", "unique", "encoding"}
@@ -138,8 +140,16 @@ def load_yaml(path: Path, what: str) -> object:
         raise RulesError(f"Cannot parse {what} {path}: {error}") from error
 
 
+def approved(document: object) -> object:
+    """Apply the approval gate: a model-drafted file runs only after a person approved this exact content."""
+    try:
+        return approval.approved_content(document)
+    except approval.ApprovalError as error:
+        raise RulesError(str(error)) from error
+
+
 def parse_rules(document: object) -> Rules:
-    top = _mapping(document, "Rules file", RULE_KEYS)
+    top = _mapping(approved(document), "Rules file", RULE_KEYS)
     header = _string_list(top["header"], "header", allow_empty=False)
     columns = set(header)
 
