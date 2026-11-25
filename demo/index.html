@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cutover — Click-and-Try Validation Sandbox</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #0f172a;
+      --border: #253350;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --pass: #22c55e;
+      --reject: #ef4444;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      padding: 2rem 1rem 3rem;
+    }
+    .container { max-width: 1080px; margin: 0 auto; }
+    header { margin-bottom: 1.5rem; }
+    h1 { margin: 0 0 0.35rem; font-size: 1.85rem; letter-spacing: -0.02em; }
+    .subtitle { margin: 0 0 0.9rem; color: var(--muted); max-width: 78ch; }
+    .engine-banner {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 0.75rem;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 0.75rem 1rem; font-size: 0.88rem;
+    }
+    .dot {
+      display: inline-block; width: 9px; height: 9px; border-radius: 50%;
+      margin-right: 0.45rem; background: var(--warn);
+    }
+    .dot.live { background: var(--pass); }
+    .privacy-note { color: var(--muted); font-size: 0.82rem; }
+    .layout {
+      display: grid; grid-template-columns: 340px 1fr; gap: 1.25rem;
+      align-items: start;
+    }
+    @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1.2rem; margin-bottom: 1.2rem;
+    }
+    .card h2 {
+      margin: 0 0 0.85rem; font-size: 1.02rem;
+      text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent);
+    }
+    .dataset-btn {
+      width: 100%; text-align: left; cursor: pointer;
+      background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 9px;
+      padding: 0.8rem 0.9rem; margin-bottom: 0.65rem;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .dataset-btn:hover { border-color: var(--accent); }
+    .dataset-btn.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+    }
+    .dataset-title { font-weight: 700; display: block; font-size: 0.93rem; }
+    .dataset-meta { color: var(--muted); font-size: 0.8rem; margin-top: 0.2rem; display: block; }
+    .toggle-row {
+      display: flex; align-items: flex-start; gap: 0.65rem;
+      padding: 0.55rem 0; border-bottom: 1px solid rgba(37, 51, 80, 0.6);
+      cursor: pointer;
+    }
+    .toggle-row:last-of-type { border-bottom: none; }
+    .toggle-row input { margin-top: 0.2rem; accent-color: var(--accent); width: 16px; height: 16px; }
+    .toggle-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--accent); font-size: 0.82rem; font-weight: 700;
+    }
+    .toggle-desc { display: block; color: var(--muted); font-size: 0.8rem; }
+    .yaml-box {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.75rem; margin-top: 0.75rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem; color: #cbd5e1; white-space: pre; overflow-x: auto;
+    }
+    .verdict-header {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;
+    }
+    .verdict-pill {
+      padding: 0.35rem 0.85rem; border-radius: 8px; font-weight: 700;
+      font-size: 0.9rem; letter-spacing: 0.03em;
+    }
+    .verdict-pill.pass {
+      background: rgba(34, 197, 94, 0.16); color: var(--pass); border: 1px solid var(--pass);
+    }
+    .verdict-pill.reject {
+      background: rgba(239, 68, 68, 0.16); color: var(--reject); border: 1px solid var(--reject);
+    }
+    .kpis {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    @media (max-width: 640px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+    .kpi {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 9px; padding: 0.7rem 0.8rem;
+    }
+    .kpi-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; }
+    .kpi-val { font-size: 1.35rem; font-weight: 700; margin-top: 0.15rem; }
+    .sha-box {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.65rem 0.85rem; margin-bottom: 1rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.79rem; word-break: break-all;
+    }
+    .rule-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.9rem; }
+    .chip {
+      background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5; border-radius: 999px; padding: 0.2rem 0.65rem;
+      font-size: 0.8rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .chip.ok {
+      background: rgba(34, 197, 94, 0.14); border-color: rgba(34, 197, 94, 0.45);
+      color: #86efac;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { text-align: left; padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem; color: var(--accent);
+    }
+    .recon-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.65rem; }
+    .recon-card {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.65rem 0.75rem;
+    }
+    footer {
+      margin-top: 1.5rem; color: var(--muted); font-size: 0.82rem;
+      border-top: 1px solid var(--border); padding-top: 1rem;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Cutover — Click-and-Try Sandbox</h1>
+      <p class="subtitle">
+        Test Cutover's fail-closed validation on committed synthetic AppFolio-style tenant exports (200 rows) and toggle YAML rules live to see validation, SHA-256 handoff eligibility, and reconciliation update immediately.
+      </p>
+      <div class="engine-banner" id="engine-banner">
+        <div>
+          <span class="dot" id="engine-dot"></span>
+          <strong id="engine-label">Loading Pyodide (CPython WebAssembly) — currently showing real precomputed output from Cutover validate.py</strong>
+        </div>
+        <span class="privacy-note">Static browser page &middot; No file uploads &middot; No server &middot; Zero external data sent</span>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside>
+        <div class="card">
+          <h2>1. Choose Synthetic Dataset</h2>
+          <button class="dataset-btn active" data-dataset="messy" id="btn-messy" type="button">
+            <span class="dataset-title">Messy Export (tenants_appfolio_200.csv)</span>
+            <span class="dataset-meta">200 rows &middot; 12 deliberate faults across R001, D001, D002, E001, U001</span>
+          </button>
+          <button class="dataset-btn" data-dataset="reviewed" id="btn-reviewed" type="button">
+            <span class="dataset-title">Reviewed Export (tenants_appfolio_200_reviewed.csv)</span>
+            <span class="dataset-meta">200 clean rows &middot; 0 faults &middot; 109 active / 47 vacant / 44 notice</span>
+          </button>
+        </div>
+
+        <div class="card">
+          <h2>2. Toggle Validation Rules</h2>
+          <label class="toggle-row">
+            <input type="checkbox" id="rule-r001" checked />
+            <span>
+              <span class="toggle-code">R001</span> Required fields
+              <span class="toggle-desc"><code>unit</code> and <code>name</code> must be non-blank</span>
+            </span>
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="rule-d001" checked />
+            <span>
+              <span class="toggle-code">D001 / D002</span> Date format &amp; max today
+              <span class="toggle-desc"><code>move_in_date</code> must be real YYYY-MM-DD &le; today</span>
+            </span>
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="rule-e001" checked />
+            <span>
+              <span class="toggle-code">E001</span> Allowed status values
+              <span class="toggle-desc"><code>status</code> must be <code>active</code>, <code>notice</code>, or <code>vacant</code></span>
+            </span>
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="rule-u001" checked />
+            <span>
+              <span class="toggle-code">U001</span> Duplicate row check
+              <span class="toggle-desc">Flags repeated <code>(unit, name)</code> pairs</span>
+            </span>
+          </label>
+          <div class="yaml-box" id="yaml-preview"></div>
+        </div>
+      </aside>
+
+      <main>
+        <div class="card">
+          <div class="verdict-header">
+            <div>
+              <h2 style="margin-bottom:0.2rem;">3. Validation &amp; Handoff Verdict</h2>
+              <div id="active-file-label" style="color:var(--muted); font-size:0.86rem;"></div>
+            </div>
+            <span class="verdict-pill reject" id="verdict-pill">REJECT (EXIT 1)</span>
+          </div>
+
+          <div class="kpis">
+            <div class="kpi"><div class="kpi-label">Total Rows</div><div class="kpi-val" id="kpi-rows">200</div></div>
+            <div class="kpi"><div class="kpi-label">Blocking Faults</div><div class="kpi-val" id="kpi-faults">12</div></div>
+            <div class="kpi"><div class="kpi-label">Affected Rows</div><div class="kpi-val" id="kpi-affected">12</div></div>
+            <div class="kpi"><div class="kpi-label">Clean Row Rate</div><div class="kpi-val" id="kpi-rate">94.0%</div></div>
+          </div>
+
+          <div class="sha-box" id="sha-box"></div>
+          <div class="rule-chips" id="rule-chips"></div>
+
+          <div id="rejects-section">
+            <table>
+              <thead>
+                <tr><th style="width:70px;">Row</th><th style="width:85px;">Rule</th><th>Why Cutover Rejected It</th></tr>
+              </thead>
+              <tbody id="rejects-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>4. Status Reconciliation Preview</h2>
+          <p style="margin:0 0 0.75rem; color:var(--muted); font-size:0.86rem;" id="recon-note"></p>
+          <div class="recon-grid" id="recon-grid"></div>
+        </div>
+      </main>
+    </div>
+
+    <footer>
+      <strong>How this sandbox runs:</strong> It loads Cutover's verbatim Python validator (<a href="assets/validate.py"><code>assets/validate.py</code></a>) inside your browser using <strong>Pyodide</strong> (CPython compiled to WebAssembly) and runs the real <code>_validate(source_bytes, today, rules)</code> function on the committed synthetic AppFolio-style CSVs — never a JavaScript rewrite. While WebAssembly initializes (or if offline), it displays real precomputed outputs generated by the exact same <code>validate.py</code> (<a href="assets/precomputed.json"><code>assets/precomputed.json</code></a>).
+    </footer>
+  </div>
+
+  <script>
+    const state = {
+      dataset: 'messy',
+      rules: { R: true, D: true, E: true, U: true },
+      precomputed: null,
+      csvBytes: {},
+      pyodide: null,
+      pyodideReady: false,
+      pyodideError: null,
+    };
+
+    const el = {
+      engineDot: document.getElementById('engine-dot'),
+      engineLabel: document.getElementById('engine-label'),
+      yamlPreview: document.getElementById('yaml-preview'),
+      activeFileLabel: document.getElementById('active-file-label'),
+      verdictPill: document.getElementById('verdict-pill'),
+      kpiRows: document.getElementById('kpi-rows'),
+      kpiFaults: document.getElementById('kpi-faults'),
+      kpiAffected: document.getElementById('kpi-affected'),
+      kpiRate: document.getElementById('kpi-rate'),
+      shaBox: document.getElementById('sha-box'),
+      ruleChips: document.getElementById('rule-chips'),
+      rejectsTbody: document.getElementById('rejects-tbody'),
+      reconNote: document.getElementById('recon-note'),
+      reconGrid: document.getElementById('recon-grid'),
+    };
+
+    function renderYamlPreview() {
+      const lines = [
+        'header: [unit, name, move_in_date, status]',
+        `required: ${state.rules.R ? '[unit, name]' : '[]'}`,
+        state.rules.D ? 'dates:\n  - {field: move_in_date, max: today}' : 'dates: []',
+        state.rules.E ? 'enums:\n  - {field: status, allowed: [active, notice, vacant]}' : 'enums: []',
+        state.rules.U ? 'unique:\n  - [unit, name]' : 'unique: []',
+        'encoding: utf-8-no-bom',
+      ];
+      el.yamlPreview.textContent = lines.join('\n');
+    }
+
+    function comboKey() {
+      return `R${state.rules.R ? 1 : 0}_D${state.rules.D ? 1 : 0}_E${state.rules.E ? 1 : 0}_U${state.rules.U ? 1 : 0}`;
+    }
+
+    async function computeResult() {
+      const dsMeta = state.precomputed.datasets[state.dataset];
+      if (state.pyodideReady && state.pyodide && state.csvBytes[state.dataset]) {
+        state.pyodide.globals.set('_demo_csv_text', state.csvBytes[state.dataset]);
+        state.pyodide.globals.set('_demo_req', state.rules.R);
+        state.pyodide.globals.set('_demo_date', state.rules.D);
+        state.pyodide.globals.set('_demo_enum', state.rules.E);
+        state.pyodide.globals.set('_demo_uniq', state.rules.U);
+        const jsonOut = state.pyodide.runPython(`
+import csv, hashlib, io, json
+from collections import Counter
+from datetime import date
+import validate
+
+raw = _demo_csv_text.encode("utf-8")
+rules = validate.Rules(
+    header=["unit", "name", "move_in_date", "status"],
+    required=["unit", "name"] if _demo_req else [],
+    dates=[validate.DateRule("move_in_date", "today")] if _demo_date else [],
+    enums=[validate.EnumRule("status", ["active", "notice", "vacant"])] if _demo_enum else [],
+    unique=[["unit", "name"]] if _demo_uniq else [],
+    encoding="utf-8-no-bom",
+)
+rejections = validate._validate(raw, date.today(), rules)
+rows = list(csv.DictReader(io.StringIO(_demo_csv_text, newline="")))
+by_rule = Counter(r.rule for r in rejections)
+fault_rows = {r.row for r in rejections if r.row > 0}
+exit_code = 1 if rejections else 0
+digest = hashlib.sha256(raw).hexdigest()
+json.dumps({
+    "exit_code": exit_code,
+    "verdict": "PASS" if exit_code == 0 else "REJECT",
+    "reject_count": len(rejections),
+    "affected_rows": len(fault_rows),
+    "valid_row_rate": round(((len(rows) - len(fault_rows)) / len(rows)) * 100, 1) if rows else 0.0,
+    "sha256_emitted": digest if exit_code == 0 else None,
+    "by_rule": dict(sorted(by_rule.items())),
+    "rejections": [{"row": r.row, "rule": r.rule, "why": r.why} for r in rejections],
+    "run_date": date.today().isoformat(),
+})
+`);
+        return { dsMeta, run: JSON.parse(jsonOut), mode: 'pyodide' };
+      }
+      return {
+        dsMeta,
+        run: state.precomputed.runs[state.dataset][comboKey()],
+        mode: 'precomputed',
+      };
+    }
+
+    async function render() {
+      renderYamlPreview();
+      if (!state.precomputed) return;
+      const { dsMeta, run, mode } = await computeResult();
+
+      el.activeFileLabel.textContent = `${dsMeta.filename} (${dsMeta.row_count} data rows) — evaluated via ${
+        mode === 'pyodide' ? `live Pyodide validate.py (${run.run_date})` : `precomputed validate.py (${state.precomputed.reference_date})`
+      }`;
+
+      const passed = run.exit_code === 0;
+      el.verdictPill.className = `verdict-pill ${passed ? 'pass' : 'reject'}`;
+      el.verdictPill.textContent = passed ? 'PASS (EXIT 0 — CLEAN HANDOFF)' : 'REJECT (EXIT 1 — FAIL CLOSED)';
+
+      el.kpiRows.textContent = dsMeta.row_count;
+      el.kpiFaults.textContent = run.reject_count;
+      el.kpiAffected.textContent = run.affected_rows;
+      el.kpiRate.textContent = `${run.valid_row_rate.toFixed(1)}%`;
+
+      if (passed) {
+        el.shaBox.innerHTML = `<strong style="color:var(--pass);">clean.csv.sha256 emitted:</strong> ${run.sha256_emitted}`;
+      } else {
+        el.shaBox.innerHTML = `<strong style="color:var(--reject);">Fail-closed:</strong> No <code>clean.csv</code> or <code>.sha256</code> sidecar written while blocking faults remain.`;
+      }
+
+      el.ruleChips.innerHTML = '';
+      const ruleEntries = Object.entries(run.by_rule);
+      if (ruleEntries.length === 0) {
+        const chip = document.createElement('span');
+        chip.className = 'chip ok';
+        chip.textContent = '0 blocking faults — eligible for mapping & CRM upload';
+        el.ruleChips.appendChild(chip);
+      } else {
+        for (const [rule, count] of ruleEntries) {
+          const chip = document.createElement('span');
+          chip.className = 'chip';
+          chip.textContent = `${rule}: ${count} fault${count === 1 ? '' : 's'}`;
+          el.ruleChips.appendChild(chip);
+        }
+      }
+
+      el.rejectsTbody.innerHTML = '';
+      if (run.rejections.length === 0) {
+        el.rejectsTbody.innerHTML = `<tr><td colspan="3" style="color:var(--pass);">No rejections — every row satisfied the active Cutover rule set.</td></tr>`;
+      } else {
+        for (const r of run.rejections) {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td>${r.row}</td><td><code>${r.rule}</code></td><td>${r.why}</td>`;
+          el.rejectsTbody.appendChild(tr);
+        }
+      }
+
+      el.reconNote.textContent = passed
+        ? 'Approved for downstream mapping and CRM load — baseline status totals from the validated CSV:'
+        : 'Blocked from CRM load until faults are fixed — raw status counts present in this file:';
+      el.reconGrid.innerHTML = '';
+      for (const [status, count] of Object.entries(dsMeta.status_counts)) {
+        const div = document.createElement('div');
+        div.className = 'recon-card';
+        const label = status === '' ? '(blank)' : status;
+        const pct = ((count / dsMeta.row_count) * 100).toFixed(1);
+        div.innerHTML = `<div class="kpi-label">${label}</div><div class="kpi-val">${count} <span style="font-size:0.82rem; color:var(--muted); font-weight:400;">(${pct}%)</span></div>`;
+        el.reconGrid.appendChild(div);
+      }
+    }
+
+    async function bootPyodide() {
+      try {
+        const [validatePy, messyCsv, reviewedCsv] = await Promise.all([
+          fetch('assets/validate.py').then((r) => r.text()),
+          fetch('assets/tenants_appfolio_200.csv').then((r) => r.text()),
+          fetch('assets/tenants_appfolio_200_reviewed.csv').then((r) => r.text()),
+        ]);
+        state.csvBytes.messy = messyCsv;
+        state.csvBytes.reviewed = reviewedCsv;
+
+        await new Promise((resolve, reject) => {
+          const script = document.createElement('script');
+          script.src = 'https://cdn.jsdelivr.net/pyodide/v0.27.4/full/pyodide.js';
+          script.onload = resolve;
+          script.onerror = () => reject(new Error('Pyodide CDN unreachable'));
+          document.head.appendChild(script);
+        });
+
+        const pyodide = await window.loadPyodide({
+          indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.27.4/full/',
+        });
+        pyodide.FS.writeFile('validate.py', validatePy);
+        state.pyodide = pyodide;
+        state.pyodideReady = true;
+        el.engineDot.classList.add('live');
+        el.engineLabel.textContent = 'Engine: Real Cutover validate.py running live in your browser via Pyodide (CPython WebAssembly)';
+        await render();
+      } catch (err) {
+        state.pyodideError = err.message;
+        el.engineLabel.textContent = `Engine: Real precomputed output from Cutover validate.py (Pyodide offline fallback: ${err.message})`;
+      }
+    }
+
+    async function init() {
+      state.precomputed = await fetch('assets/precomputed.json').then((r) => r.json());
+      await render();
+      bootPyodide();
+    }
+
+    document.querySelectorAll('.dataset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.dataset-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.dataset = btn.dataset.dataset;
+        render();
+      });
+    });
+
+    [['rule-r001', 'R'], ['rule-d001', 'D'], ['rule-e001', 'E'], ['rule-u001', 'U']].forEach(([id, key]) => {
+      document.getElementById(id).addEventListener('change', (e) => {
+        state.rules[key] = e.target.checked;
+        render();
+      });
+    });
+
+    init();
+  </script>
+</body>
+</html>

@@ -1,0 +1,965 @@
+{
+  "engine": "Cutover validate.py (real Python output)",
+  "reference_date": "2026-11-25",
+  "validate_sha256": "726b401a7a176a220369cfda23eb5272ffb00b02f02f6bb98b45dc1b19073981",
+  "datasets": {
+    "messy": {
+      "label": "Messy Synthetic Export (AppFolio-style, 200 rows)",
+      "filename": "tenants_appfolio_200.csv",
+      "row_count": 200,
+      "sha256": "fdea4c8dff5e282a3d60ec7b8399630caa74612a19c41a56cbe33983dc2e4240",
+      "status_counts": {
+        "Active": 1,
+        "active": 108,
+        "notice": 44,
+        "pending": 1,
+        "vacant": 46
+      }
+    },
+    "reviewed": {
+      "label": "Reviewed Synthetic Export (AppFolio-style, 200 rows)",
+      "filename": "tenants_appfolio_200_reviewed.csv",
+      "row_count": 200,
+      "sha256": "e6aaf222b2e3c10325af2f5e4f83d6331e7e37f1cd473d85ec3d21712ecff6a3",
+      "status_counts": {
+        "active": 109,
+        "notice": 44,
+        "vacant": 47
+      }
+    }
+  },
+  "runs": {
+    "messy": {
+      "R1_D1_E1_U1": {
+        "exit_code": 1,
+        "verdict": "REJECT",
+        "reject_count": 12,
+        "affected_rows": 12,
+        "valid_row_rate": 94.0,
+        "sha256_emitted": null,
+        "by_rule": {
+          "D001": 2,
+          "D002": 1,
+          "E001": 2,
+          "F003": 1,
+          "R001": 2,
+          "U001": 4
+        },
+        "rejections": [
+          {
+            "row": 13,
+            "rule": "R001",
+            "why": "unit is required; it is blank."
+          },
+          {
+            "row": 26,
+            "rule": "R001",
+            "why": "name is required; it is blank."
+          },
+          {
+            "row": 39,
+            "rule": "D001",
+            "why": "move_in_date must be an exact ASCII YYYY-MM-DD valid calendar date."
+          },
+          {
+            "row": 54,
+            "rule": "D001",
+            "why": "move_in_date must be an exact ASCII YYYY-MM-DD valid calendar date."
+          },
+          {
+            "row": 68,
+            "rule": "D002",
+            "why": "move_in_date is after the local run date 2026-11-25."
+          },
+          {
+            "row": 83,
+            "rule": "E001",
+            "why": "status must be exactly active, notice, or vacant."
+          },
+          {
+            "row": 97,
+            "rule": "E001",
+            "why": "status must be exactly active, notice, or vacant."
+          },
+          {
+            "row": 121,
+            "rule": "U001",
+            "why": "Duplicate unit and name; also in CSV record(s): 122."
+          },
+          {
+            "row": 122,
+            "rule": "U001",
+            "why": "Duplicate unit and name; also in CSV record(s): 121."
+          },
+          {
+            "row": 152,
+            "rule": "U001",
+            "why": "Duplicate unit and name; also in CSV record(s): 153."
+          },
+          {
+            "row": 153,
+            "rule": "U001",
+            "why": "Duplicate unit and name; also in CSV record(s): 152."
+          },
+          {
+            "row": 179,
+            "rule": "F003",
+            "why": "Expected four fields; found 5."
+          }
+        ]
+      },
+      "R1_D1_E1_U0": {
+        "exit_code": 1,
+        "verdict": "REJECT",
+        "reject_count": 8,
+        "affected_rows": 8,
+        "valid_row_rate": 96.0,
+        "sha256_emitted": null,
+        "by_rule": {
+          "D001": 2,
+          "D002": 1,
+          "E001": 2,
+          "F003": 1,
+          "R001": 2
+        },
+        "rejections": [
+          {
+            "row": 13,
+            "rule": "R001",
+            "why": "unit is required; it is blank."
+          },
+          {
+            "row": 26,
+            "rule": "R001",
+            "why": "name is required; it is blank."
+          },
+          {
+            "row": 39,
+            "rule": "D001",
+            "why": "move_in_date must be an exact ASCII YYYY-MM-DD valid calendar date."
+          },
+          {
+            "row": 54,
+            "rule": "D001",
+            "why": "move_in_date must be an exact ASCII YYYY-MM-DD valid calendar date."
+          },
+          {
+            "row": 68,
+            "rule": "D002",
+            "why": "move_in_date is after the local run date 2026-11-25."
+          },
+          {
+            "row": 83,
+            "rule": "E001",
+            "why": "status must be exactly active, notice, or vacant."
+          },
+          {
+            "row": 97,
+            "rule": "E001",
+            "why": "status must be exactly active, notice, or vacant."
+          },
+          {
+            "row": 179,
+            "rule": "F003",
+            "why": "Expected four fields; found 5."
+          }
+        ]
+      },
+      "R1_D1_E0_U1": {
+        "exit_code": 1,
+        "verdict": "REJECT",
+        "reject_count": 10,
+        "affected_rows": 10,
+        "valid_row_rate": 95.0,
+        "sha256_emitted": null,
+        "by_rule": {
+          "D001": 2,
+          "D002": 1,
+          "F003": 1,
+          "R001": 2,
+          "U001": 4
+        },
+        "rejections": [
+          {
+            "row": 13,
+            "rule": "R001",
+            "why": "unit is required; it is blank."
+          },
+          {
+            "row": 26,
+            "rule": "R001",
+            "why": "name is required; it is blank."
+          },
+          {
+            "row": 39,
+            "rule": "D001",
+            "why": "move_in_date must be an exact ASCII YYYY-MM-DD valid calendar date."
+          },
+          {
+            "row": 54,
+            "rule": "D001",
+            "why": "move_in_date must be an exact ASCII YYYY-MM-DD valid calendar date."
+          },
+          {
+            "row": 68,
+            "rule": "D002",
+            "why": "move_in_date is after the local run date 2026-11-25."
+          },
+          {
+            "row": 121,
+            "rule": "U001",
+            "why": "Duplicate unit and name; also in CSV record(s): 122."
+          },
+          {
+            "row": 122,
+            "rule": "U001",
+            "why": "Duplicate unit and name; also in CSV record(s): 121."
+          },
+          {
+            "row": 152,
+            "rule": "U001",
+            "why": "Duplicate unit and name; also in CSV record(s): 153."
+          },
+          {
+            "row": 153,
+            "rule": "U001",
+            "why": "Duplicate unit and name; also in CSV record(s): 152."
+          },
+          {
+            "row": 179,
+            "rule": "F003",
+            "why": "Expected four fields; found 5."
+          }
+        ]
+      },
+      "R1_D1_E0_U0": {
+        "exit_code": 1,
+        "verdict": "REJECT",
+        "reject_count": 6,
+        "affected_rows": 6,
+        "valid_row_rate": 97.0,
+        "sha256_emitted": null,
+        "by_rule": {
+          "D001": 2,
+          "D002": 1,
+          "F003": 1,
+          "R001": 2
+        },
+        "rejections": [
+          {
+            "row": 13,
+            "rule": "R001",
+            "why": "unit is required; it is blank."
+          },
+          {
+            "row": 26,
+            "rule": "R001",
+            "why": "name is required; it is blank."
+          },
+          {
+            "row": 39,
+            "rule": "D001",
+            "why": "move_in_date must be an exact ASCII YYYY-MM-DD valid calendar date."
+          },
+          {
+            "row": 54,
+            "rule": "D001",
+            "why": "move_in_date must be an exact ASCII YYYY-MM-DD valid calendar date."
+          },
+          {
+            "row": 68,
+            "rule": "D002",
+            "why": "move_in_date is after the local run date 2026-11-25."
+          },
+          {
+            "row": 179,
+            "rule": "F003",
+            "why": "Expected four fields; found 5."
+          }
+        ]
+      },
+      "R1_D0_E1_U1": {
+        "exit_code": 1,
+        "verdict": "REJECT",
+        "reject_count": 9,
+        "affected_rows": 9,
+        "valid_row_rate": 95.5,
+        "sha256_emitted": null,
+        "by_rule": {
+          "E001": 2,
+          "F003": 1,
+          "R001": 2,
+          "U001": 4
+        },
+        "rejections": [
+          {
+            "row": 13,
+            "rule": "R001",
+            "why": "unit is required; it is blank."
+          },
+          {
+            "row": 26,
+            "rule": "R001",
+            "why": "name is required; it is blank."
+          },
+          {
+            "row": 83,
+            "rule": "E001",
+            "why": "status must be exactly active, notice, or vacant."
+          },
+          {
+            "row": 97,
+            "rule": "E001",
+            "why": "status must be exactly active, notice, or vacant."
+          },
+          {
+            "row": 121,
+            "rule": "U001",
+            "why": "Duplicate unit and name; also in CSV record(s): 122."
+          },
+          {
+            "row": 122,
+            "rule": "U001",
+            "why": "Duplicate unit and name; also in CSV record(s): 121."
+          },
+          {
+            "row": 152,
+            "rule": "U001",
+            "why": "Duplicate unit and name; also in CSV record(s): 153."
+          },
+          {
+            "row": 153,
+            "rule": "U001",
+            "why": "Duplicate unit and name; also in CSV record(s): 152."
+          },
+          {
+            "row": 179,
+            "rule": "F003",
+            "why": "Expected four fields; found 5."
+          }
+        ]
+      },
+      "R1_D0_E1_U0": {
+        "exit_code": 1,
+        "verdict": "REJECT",
+        "reject_count": 5,
+        "affected_rows": 5,
+        "valid_row_rate": 97.5,
+        "sha256_emitted": null,
+        "by_rule": {
+          "E001": 2,
+          "F003": 1,
+          "R001": 2
+        },
+        "rejections": [
+          {
+            "row": 13,
+            "rule": "R001",
+            "why": "unit is required; it is blank."
+          },
+          {
+            "row": 26,
+            "rule": "R001",
+            "why": "name is required; it is blank."
+          },
+          {
+            "row": 83,
+            "rule": "E001",
+            "why": "status must be exactly active, notice, or vacant."
+          },
+          {
+            "row": 97,
+            "rule": "E001",
+            "why": "status must be exactly active, notice, or vacant."
+          },
+          {
+            "row": 179,
+            "rule": "F003",
+            "why": "Expected four fields; found 5."
+          }
+        ]
+      },
+      "R1_D0_E0_U1": {
+        "exit_code": 1,
+        "verdict": "REJECT",
+        "reject_count": 7,
+        "affected_rows": 7,
+        "valid_row_rate": 96.5,
+        "sha256_emitted": null,
+        "by_rule": {
+          "F003": 1,
+          "R001": 2,
+          "U001": 4
+        },
+        "rejections": [
+          {
+            "row": 13,
+            "rule": "R001",
+            "why": "unit is required; it is blank."
+          },
+          {
+            "row": 26,
+            "rule": "R001",
+            "why": "name is required; it is blank."
+          },
+          {
+            "row": 121,
+            "rule": "U001",
+            "why": "Duplicate unit and name; also in CSV record(s): 122."
+          },
+          {
+            "row": 122,
+            "rule": "U001",
+            "why": "Duplicate unit and name; also in CSV record(s): 121."
+          },
+          {
+            "row": 152,
+            "rule": "U001",
+            "why": "Duplicate unit and name; also in CSV record(s): 153."
+          },
+          {
+            "row": 153,
+            "rule": "U001",
+            "why": "Duplicate unit and name; also in CSV record(s): 152."
+          },
+          {
+            "row": 179,
+            "rule": "F003",
+            "why": "Expected four fields; found 5."
+          }
+        ]
+      },
+      "R1_D0_E0_U0": {
+        "exit_code": 1,
+        "verdict": "REJECT",
+        "reject_count": 3,
+        "affected_rows": 3,
+        "valid_row_rate": 98.5,
+        "sha256_emitted": null,
+        "by_rule": {
+          "F003": 1,
+          "R001": 2
+        },
+        "rejections": [
+          {
+            "row": 13,
+            "rule": "R001",
+            "why": "unit is required; it is blank."
+          },
+          {
+            "row": 26,
+            "rule": "R001",
+            "why": "name is required; it is blank."
+          },
+          {
+            "row": 179,
+            "rule": "F003",
+            "why": "Expected four fields; found 5."
+          }
+        ]
+      },
+      "R0_D1_E1_U1": {
+        "exit_code": 1,
+        "verdict": "REJECT",
+        "reject_count": 10,
+        "affected_rows": 10,
+        "valid_row_rate": 95.0,
+        "sha256_emitted": null,
+        "by_rule": {
+          "D001": 2,
+          "D002": 1,
+          "E001": 2,
+          "F003": 1,
+          "U001": 4
+        },
+        "rejections": [
+          {
+            "row": 39,
+            "rule": "D001",
+            "why": "move_in_date must be an exact ASCII YYYY-MM-DD valid calendar date."
+          },
+          {
+            "row": 54,
+            "rule": "D001",
+            "why": "move_in_date must be an exact ASCII YYYY-MM-DD valid calendar date."
+          },
+          {
+            "row": 68,
+            "rule": "D002",
+            "why": "move_in_date is after the local run date 2026-11-25."
+          },
+          {
+            "row": 83,
+            "rule": "E001",
+            "why": "status must be exactly active, notice, or vacant."
+          },
+          {
+            "row": 97,
+            "rule": "E001",
+            "why": "status must be exactly active, notice, or vacant."
+          },
+          {
+            "row": 121,
+            "rule": "U001",
+            "why": "Duplicate unit and name; also in CSV record(s): 122."
+          },
+          {
+            "row": 122,
+            "rule": "U001",
+            "why": "Duplicate unit and name; also in CSV record(s): 121."
+          },
+          {
+            "row": 152,
+            "rule": "U001",
+            "why": "Duplicate unit and name; also in CSV record(s): 153."
+          },
+          {
+            "row": 153,
+            "rule": "U001",
+            "why": "Duplicate unit and name; also in CSV record(s): 152."
+          },
+          {
+            "row": 179,
+            "rule": "F003",
+            "why": "Expected four fields; found 5."
+          }
+        ]
+      },
+      "R0_D1_E1_U0": {
+        "exit_code": 1,
+        "verdict": "REJECT",
+        "reject_count": 6,
+        "affected_rows": 6,
+        "valid_row_rate": 97.0,
+        "sha256_emitted": null,
+        "by_rule": {
+          "D001": 2,
+          "D002": 1,
+          "E001": 2,
+          "F003": 1
+        },
+        "rejections": [
+          {
+            "row": 39,
+            "rule": "D001",
+            "why": "move_in_date must be an exact ASCII YYYY-MM-DD valid calendar date."
+          },
+          {
+            "row": 54,
+            "rule": "D001",
+            "why": "move_in_date must be an exact ASCII YYYY-MM-DD valid calendar date."
+          },
+          {
+            "row": 68,
+            "rule": "D002",
+            "why": "move_in_date is after the local run date 2026-11-25."
+          },
+          {
+            "row": 83,
+            "rule": "E001",
+            "why": "status must be exactly active, notice, or vacant."
+          },
+          {
+            "row": 97,
+            "rule": "E001",
+            "why": "status must be exactly active, notice, or vacant."
+          },
+          {
+            "row": 179,
+            "rule": "F003",
+            "why": "Expected four fields; found 5."
+          }
+        ]
+      },
+      "R0_D1_E0_U1": {
+        "exit_code": 1,
+        "verdict": "REJECT",
+        "reject_count": 8,
+        "affected_rows": 8,
+        "valid_row_rate": 96.0,
+        "sha256_emitted": null,
+        "by_rule": {
+          "D001": 2,
+          "D002": 1,
+          "F003": 1,
+          "U001": 4
+        },
+        "rejections": [
+          {
+            "row": 39,
+            "rule": "D001",
+            "why": "move_in_date must be an exact ASCII YYYY-MM-DD valid calendar date."
+          },
+          {
+            "row": 54,
+            "rule": "D001",
+            "why": "move_in_date must be an exact ASCII YYYY-MM-DD valid calendar date."
+          },
+          {
+            "row": 68,
+            "rule": "D002",
+            "why": "move_in_date is after the local run date 2026-11-25."
+          },
+          {
+            "row": 121,
+            "rule": "U001",
+            "why": "Duplicate unit and name; also in CSV record(s): 122."
+          },
+          {
+            "row": 122,
+            "rule": "U001",
+            "why": "Duplicate unit and name; also in CSV record(s): 121."
+          },
+          {
+            "row": 152,
+            "rule": "U001",
+            "why": "Duplicate unit and name; also in CSV record(s): 153."
+          },
+          {
+            "row": 153,
+            "rule": "U001",
+            "why": "Duplicate unit and name; also in CSV record(s): 152."
+          },
+          {
+            "row": 179,
+            "rule": "F003",
+            "why": "Expected four fields; found 5."
+          }
+        ]
+      },
+      "R0_D1_E0_U0": {
+        "exit_code": 1,
+        "verdict": "REJECT",
+        "reject_count": 4,
+        "affected_rows": 4,
+        "valid_row_rate": 98.0,
+        "sha256_emitted": null,
+        "by_rule": {
+          "D001": 2,
+          "D002": 1,
+          "F003": 1
+        },
+        "rejections": [
+          {
+            "row": 39,
+            "rule": "D001",
+            "why": "move_in_date must be an exact ASCII YYYY-MM-DD valid calendar date."
+          },
+          {
+            "row": 54,
+            "rule": "D001",
+            "why": "move_in_date must be an exact ASCII YYYY-MM-DD valid calendar date."
+          },
+          {
+            "row": 68,
+            "rule": "D002",
+            "why": "move_in_date is after the local run date 2026-11-25."
+          },
+          {
+            "row": 179,
+            "rule": "F003",
+            "why": "Expected four fields; found 5."
+          }
+        ]
+      },
+      "R0_D0_E1_U1": {
+        "exit_code": 1,
+        "verdict": "REJECT",
+        "reject_count": 7,
+        "affected_rows": 7,
+        "valid_row_rate": 96.5,
+        "sha256_emitted": null,
+        "by_rule": {
+          "E001": 2,
+          "F003": 1,
+          "U001": 4
+        },
+        "rejections": [
+          {
+            "row": 83,
+            "rule": "E001",
+            "why": "status must be exactly active, notice, or vacant."
+          },
+          {
+            "row": 97,
+            "rule": "E001",
+            "why": "status must be exactly active, notice, or vacant."
+          },
+          {
+            "row": 121,
+            "rule": "U001",
+            "why": "Duplicate unit and name; also in CSV record(s): 122."
+          },
+          {
+            "row": 122,
+            "rule": "U001",
+            "why": "Duplicate unit and name; also in CSV record(s): 121."
+          },
+          {
+            "row": 152,
+            "rule": "U001",
+            "why": "Duplicate unit and name; also in CSV record(s): 153."
+          },
+          {
+            "row": 153,
+            "rule": "U001",
+            "why": "Duplicate unit and name; also in CSV record(s): 152."
+          },
+          {
+            "row": 179,
+            "rule": "F003",
+            "why": "Expected four fields; found 5."
+          }
+        ]
+      },
+      "R0_D0_E1_U0": {
+        "exit_code": 1,
+        "verdict": "REJECT",
+        "reject_count": 3,
+        "affected_rows": 3,
+        "valid_row_rate": 98.5,
+        "sha256_emitted": null,
+        "by_rule": {
+          "E001": 2,
+          "F003": 1
+        },
+        "rejections": [
+          {
+            "row": 83,
+            "rule": "E001",
+            "why": "status must be exactly active, notice, or vacant."
+          },
+          {
+            "row": 97,
+            "rule": "E001",
+            "why": "status must be exactly active, notice, or vacant."
+          },
+          {
+            "row": 179,
+            "rule": "F003",
+            "why": "Expected four fields; found 5."
+          }
+        ]
+      },
+      "R0_D0_E0_U1": {
+        "exit_code": 1,
+        "verdict": "REJECT",
+        "reject_count": 5,
+        "affected_rows": 5,
+        "valid_row_rate": 97.5,
+        "sha256_emitted": null,
+        "by_rule": {
+          "F003": 1,
+          "U001": 4
+        },
+        "rejections": [
+          {
+            "row": 121,
+            "rule": "U001",
+            "why": "Duplicate unit and name; also in CSV record(s): 122."
+          },
+          {
+            "row": 122,
+            "rule": "U001",
+            "why": "Duplicate unit and name; also in CSV record(s): 121."
+          },
+          {
+            "row": 152,
+            "rule": "U001",
+            "why": "Duplicate unit and name; also in CSV record(s): 153."
+          },
+          {
+            "row": 153,
+            "rule": "U001",
+            "why": "Duplicate unit and name; also in CSV record(s): 152."
+          },
+          {
+            "row": 179,
+            "rule": "F003",
+            "why": "Expected four fields; found 5."
+          }
+        ]
+      },
+      "R0_D0_E0_U0": {
+        "exit_code": 1,
+        "verdict": "REJECT",
+        "reject_count": 1,
+        "affected_rows": 1,
+        "valid_row_rate": 99.5,
+        "sha256_emitted": null,
+        "by_rule": {
+          "F003": 1
+        },
+        "rejections": [
+          {
+            "row": 179,
+            "rule": "F003",
+            "why": "Expected four fields; found 5."
+          }
+        ]
+      }
+    },
+    "reviewed": {
+      "R1_D1_E1_U1": {
+        "exit_code": 0,
+        "verdict": "PASS",
+        "reject_count": 0,
+        "affected_rows": 0,
+        "valid_row_rate": 100.0,
+        "sha256_emitted": "e6aaf222b2e3c10325af2f5e4f83d6331e7e37f1cd473d85ec3d21712ecff6a3",
+        "by_rule": {},
+        "rejections": []
+      },
+      "R1_D1_E1_U0": {
+        "exit_code": 0,
+        "verdict": "PASS",
+        "reject_count": 0,
+        "affected_rows": 0,
+        "valid_row_rate": 100.0,
+        "sha256_emitted": "e6aaf222b2e3c10325af2f5e4f83d6331e7e37f1cd473d85ec3d21712ecff6a3",
+        "by_rule": {},
+        "rejections": []
+      },
+      "R1_D1_E0_U1": {
+        "exit_code": 0,
+        "verdict": "PASS",
+        "reject_count": 0,
+        "affected_rows": 0,
+        "valid_row_rate": 100.0,
+        "sha256_emitted": "e6aaf222b2e3c10325af2f5e4f83d6331e7e37f1cd473d85ec3d21712ecff6a3",
+        "by_rule": {},
+        "rejections": []
+      },
+      "R1_D1_E0_U0": {
+        "exit_code": 0,
+        "verdict": "PASS",
+        "reject_count": 0,
+        "affected_rows": 0,
+        "valid_row_rate": 100.0,
+        "sha256_emitted": "e6aaf222b2e3c10325af2f5e4f83d6331e7e37f1cd473d85ec3d21712ecff6a3",
+        "by_rule": {},
+        "rejections": []
+      },
+      "R1_D0_E1_U1": {
+        "exit_code": 0,
+        "verdict": "PASS",
+        "reject_count": 0,
+        "affected_rows": 0,
+        "valid_row_rate": 100.0,
+        "sha256_emitted": "e6aaf222b2e3c10325af2f5e4f83d6331e7e37f1cd473d85ec3d21712ecff6a3",
+        "by_rule": {},
+        "rejections": []
+      },
+      "R1_D0_E1_U0": {
+        "exit_code": 0,
+        "verdict": "PASS",
+        "reject_count": 0,
+        "affected_rows": 0,
+        "valid_row_rate": 100.0,
+        "sha256_emitted": "e6aaf222b2e3c10325af2f5e4f83d6331e7e37f1cd473d85ec3d21712ecff6a3",
+        "by_rule": {},
+        "rejections": []
+      },
+      "R1_D0_E0_U1": {
+        "exit_code": 0,
+        "verdict": "PASS",
+        "reject_count": 0,
+        "affected_rows": 0,
+        "valid_row_rate": 100.0,
+        "sha256_emitted": "e6aaf222b2e3c10325af2f5e4f83d6331e7e37f1cd473d85ec3d21712ecff6a3",
+        "by_rule": {},
+        "rejections": []
+      },
+      "R1_D0_E0_U0": {
+        "exit_code": 0,
+        "verdict": "PASS",
+        "reject_count": 0,
+        "affected_rows": 0,
+        "valid_row_rate": 100.0,
+        "sha256_emitted": "e6aaf222b2e3c10325af2f5e4f83d6331e7e37f1cd473d85ec3d21712ecff6a3",
+        "by_rule": {},
+        "rejections": []
+      },
+      "R0_D1_E1_U1": {
+        "exit_code": 0,
+        "verdict": "PASS",
+        "reject_count": 0,
+        "affected_rows": 0,
+        "valid_row_rate": 100.0,
+        "sha256_emitted": "e6aaf222b2e3c10325af2f5e4f83d6331e7e37f1cd473d85ec3d21712ecff6a3",
+        "by_rule": {},
+        "rejections": []
+      },
+      "R0_D1_E1_U0": {
+        "exit_code": 0,
+        "verdict": "PASS",
+        "reject_count": 0,
+        "affected_rows": 0,
+        "valid_row_rate": 100.0,
+        "sha256_emitted": "e6aaf222b2e3c10325af2f5e4f83d6331e7e37f1cd473d85ec3d21712ecff6a3",
+        "by_rule": {},
+        "rejections": []
+      },
+      "R0_D1_E0_U1": {
+        "exit_code": 0,
+        "verdict": "PASS",
+        "reject_count": 0,
+        "affected_rows": 0,
+        "valid_row_rate": 100.0,
+        "sha256_emitted": "e6aaf222b2e3c10325af2f5e4f83d6331e7e37f1cd473d85ec3d21712ecff6a3",
+        "by_rule": {},
+        "rejections": []
+      },
+      "R0_D1_E0_U0": {
+        "exit_code": 0,
+        "verdict": "PASS",
+        "reject_count": 0,
+        "affected_rows": 0,
+        "valid_row_rate": 100.0,
+        "sha256_emitted": "e6aaf222b2e3c10325af2f5e4f83d6331e7e37f1cd473d85ec3d21712ecff6a3",
+        "by_rule": {},
+        "rejections": []
+      },
+      "R0_D0_E1_U1": {
+        "exit_code": 0,
+        "verdict": "PASS",
+        "reject_count": 0,
+        "affected_rows": 0,
+        "valid_row_rate": 100.0,
+        "sha256_emitted": "e6aaf222b2e3c10325af2f5e4f83d6331e7e37f1cd473d85ec3d21712ecff6a3",
+        "by_rule": {},
+        "rejections": []
+      },
+      "R0_D0_E1_U0": {
+        "exit_code": 0,
+        "verdict": "PASS",
+        "reject_count": 0,
+        "affected_rows": 0,
+        "valid_row_rate": 100.0,
+        "sha256_emitted": "e6aaf222b2e3c10325af2f5e4f83d6331e7e37f1cd473d85ec3d21712ecff6a3",
+        "by_rule": {},
+        "rejections": []
+      },
+      "R0_D0_E0_U1": {
+        "exit_code": 0,
+        "verdict": "PASS",
+        "reject_count": 0,
+        "affected_rows": 0,
+        "valid_row_rate": 100.0,
+        "sha256_emitted": "e6aaf222b2e3c10325af2f5e4f83d6331e7e37f1cd473d85ec3d21712ecff6a3",
+        "by_rule": {},
+        "rejections": []
+      },
+      "R0_D0_E0_U0": {
+        "exit_code": 0,
+        "verdict": "PASS",
+        "reject_count": 0,
+        "affected_rows": 0,
+        "valid_row_rate": 100.0,
+        "sha256_emitted": "e6aaf222b2e3c10325af2f5e4f83d6331e7e37f1cd473d85ec3d21712ecff6a3",
+        "by_rule": {},
+        "rejections": []
+      }
+    }
+  }
+}
