@@ -238,6 +238,38 @@ class PushHubSpotTests(unittest.TestCase):
             report = (root / "out" / "hubspot_report.md").read_text(encoding="utf-8")
             self.assertIn("DRY-RUN PASS", report)
 
+    def test_retries_per_status_search_index_lag_before_passing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            csv_path = write_csv_with_sidecar(root, "clean.csv", SAMPLE_TENANTS_CSV)
+            server = FakeHubSpotServer()
+            notice_queries = 0
+
+            def lagging_transport(method, url, payload, headers):
+                nonlocal notice_queries
+                resp = server(method, url, payload, headers)
+                if url.endswith("/search"):
+                    filters = payload["filterGroups"][0]["filters"]
+                    if any(f.get("propertyName") == "cutover_lease_status" and f.get("value") == "notice" for f in filters):
+                        notice_queries += 1
+                        if notice_queries == 1:
+                            return hs.HttpResponse(status=200, body={"total": 0, "results": []})
+                return resp
+
+            slept: list[float] = []
+            code = hs.run(
+                csv_path,
+                root / "out",
+                source_tag="batch-lag",
+                token="test-token",
+                transport=lagging_transport,
+                sleep_fn=slept.append,
+                verify_delay=1.5,
+            )
+            self.assertEqual(code, 0)
+            self.assertEqual(notice_queries, 2)
+            self.assertEqual(slept, [1.5, 1.5])
+
 
 if __name__ == "__main__":
     unittest.main()

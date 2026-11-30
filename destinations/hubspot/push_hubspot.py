@@ -388,30 +388,37 @@ def verify_landed_counts(
     expected_statuses: dict[str, int],
     sleep_fn: Callable[[float], None] = time.sleep,
     verify_delay: float = 0.0,
+    max_verify_attempts: int = 3,
 ) -> tuple[int, dict[str, int]]:
     """Query HubSpot Search API for landed total and per-status counts.
 
-    HubSpot's search index is eventually consistent (typically <2s), so callers
-    can provide a short `verify_delay` on live runs if needed.
+    HubSpot's CRM Search index is eventually consistent after bulk creates; when
+    `verify_delay > 0`, retries up to `max_verify_attempts` times if total or
+    per-status counts are still catching up, while still failing closed if any
+    mismatch persists.
     """
-    if verify_delay > 0:
-        sleep_fn(verify_delay)
-
+    attempts = max(1, max_verify_attempts) if verify_delay > 0 else 1
     base_filter = {"propertyName": "cutover_source_tag", "operator": "EQ", "value": source_tag}
-    actual_total = search_count(transport, token, [base_filter], sleep_fn=sleep_fn)
-
-    # One brief retry if HubSpot search index is still catching up on a brand-new batch.
-    if actual_total != expected_total and verify_delay > 0:
-        sleep_fn(verify_delay)
-        actual_total = search_count(transport, token, [base_filter], sleep_fn=sleep_fn)
-
+    actual_total = 0
     actual_statuses: dict[str, int] = {}
-    for status_value in sorted(expected_statuses):
-        filters = [
-            base_filter,
-            {"propertyName": "cutover_lease_status", "operator": "EQ", "value": status_value},
-        ]
-        actual_statuses[status_value] = search_count(transport, token, filters, sleep_fn=sleep_fn)
+
+    for attempt in range(attempts):
+        if verify_delay > 0:
+            sleep_fn(verify_delay)
+
+        actual_total = search_count(transport, token, [base_filter], sleep_fn=sleep_fn)
+        actual_statuses = {}
+        for status_value in sorted(expected_statuses):
+            filters = [
+                base_filter,
+                {"propertyName": "cutover_lease_status", "operator": "EQ", "value": status_value},
+            ]
+            actual_statuses[status_value] = search_count(transport, token, filters, sleep_fn=sleep_fn)
+
+        if actual_total == expected_total and all(
+            actual_statuses.get(k) == v for k, v in expected_statuses.items()
+        ):
+            break
 
     return actual_total, actual_statuses
 

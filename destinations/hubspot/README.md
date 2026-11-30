@@ -69,8 +69,19 @@ python destinations/hubspot/push_hubspot.py output/hubspot_stage1/clean.csv --ou
 
 ## 5. Automated Unit Tests
 
-Run the offline mock-API test suite (tests checksum gate, batch chunking, create + idempotent re-run, HTTP 207 partial failure, HTTP 429 Retry-After backoff, intake profile, and dry-run):
+Run the offline mock-API test suite (8 tests covering checksum gate, batch chunking, create + idempotent re-run, `HTTP 207` partial failure, `HTTP 429` `Retry-After` backoff, per-status Search API eventual-consistency retry, `intake` profile, and `--dry-run`):
 
 ```powershell
 python -m unittest discover -s destinations/hubspot -p "test_*.py" -v
 ```
+
+## 6. Verified HubSpot Developer Test Account Run (2026-11-30)
+
+Executed end-to-end against a free HubSpot Developer Test Account (`Cutover Sandbox`) using a scoped Private App (`crm.objects.contacts.read/write`, `crm.schemas.contacts.read/write`):
+
+- **Custom Properties (`--setup-properties`):** Idempotently created all 4 Contact properties via `POST /crm/v3/properties/contacts` (`cutover_unit` unique, `cutover_move_in_date`, `cutover_lease_status` dropdown enumeration, `cutover_source_tag`).
+  ![Custom Contact properties created via HubSpot CRM v3 API](screenshots/02-custom-properties.png)
+- **Run 1 (initial 200-row upsert):** Validated `data/examples/tenants_appfolio_200_reviewed.csv` with `validate.py`, verified `.sha256` sidecar, and upserted all **200** synthetic AppFolio-style contacts in 2 batches (`200` created, `0` updated, `0` failed, `200` total landed). Caught real HubSpot CRM Search index eventual consistency right after bulk create (`notice` briefly indexed `34/44` before settling), prompting bounded per-status search retry while preserving the fail-closed `exit 1` gate.
+- **Run 2 (idempotent re-run):** Re-ran the identical `clean.csv` — **`0` created, `200` updated (`new: false`), `0` failed, `200` total verified** with exact status parity (**`109 active`**, **`44 notice`**, **`47 vacant`**), `Verdict: PASS` (`exit 0`).
+  ![200 verified synthetic contacts filtered by cutover-tenants-200 in HubSpot CRM](screenshots/01-contacts-200-landed.png)
+- **Live failure reporting (negative test):** Submitted a 1-row CSV with `status = bogus_status` → HubSpot rejected with `HTTP 400 VALIDATION_ERROR` (`INVALID_OPTION` on `cutover_lease_status`), `0` contacts created, structured error written to `hubspot_failures.json`, `exit 1`.
