@@ -416,8 +416,9 @@ json.dumps({
 
     async function bootPyodide() {
       try {
-        const [validatePy, messyCsv, reviewedCsv] = await Promise.all([
-          fetch('assets/validate.py').then((r) => r.text()),
+        const pyModules = (state.precomputed && state.precomputed.python_modules) || ['validate.py'];
+        const [moduleTexts, messyCsv, reviewedCsv] = await Promise.all([
+          Promise.all(pyModules.map((name) => fetch(`assets/${name}`).then((r) => r.text()).then((text) => [name, text]))),
           fetch('assets/tenants_appfolio_200.csv').then((r) => r.text()),
           fetch('assets/tenants_appfolio_200_reviewed.csv').then((r) => r.text()),
         ]);
@@ -435,7 +436,9 @@ json.dumps({
         const pyodide = await window.loadPyodide({
           indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.27.4/full/',
         });
-        pyodide.FS.writeFile('validate.py', validatePy);
+        for (const [name, text] of moduleTexts) {
+          pyodide.FS.writeFile(name, text);
+        }
         state.pyodide = pyodide;
         state.pyodideReady = true;
         el.engineDot.classList.add('live');

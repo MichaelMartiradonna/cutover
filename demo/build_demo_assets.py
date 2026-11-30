@@ -38,6 +38,21 @@ SYNC_PAIRS = [
     ),
 ]
 
+# Optional core modules imported by validate.py once scorecard (D-7) and AI approval gate (A1) merge to main.
+OPTIONAL_PY_MODULES = [
+    "approval.py",
+    "scorecard.py",
+]
+
+
+def active_sync_pairs() -> list[tuple[Path, Path]]:
+    pairs = list(SYNC_PAIRS)
+    for mod in OPTIONAL_PY_MODULES:
+        src = REPO_ROOT / mod
+        if src.is_file():
+            pairs.append((src, ASSETS_DIR / mod))
+    return pairs
+
 # Fixed reference run date matching the committed dataset snapshot so precomputed
 # D002 checks are deterministic; Pyodide uses the browser's live local date (or same date).
 REFERENCE_DATE = date(2026, 11, 25)
@@ -68,6 +83,7 @@ def build_precomputed() -> dict:
         "engine": "Cutover validate.py (real Python output)",
         "reference_date": REFERENCE_DATE.isoformat(),
         "validate_sha256": sha256_bytes((REPO_ROOT / "validate.py").read_bytes()),
+        "python_modules": ["validate.py"] + [m for m in OPTIONAL_PY_MODULES if (REPO_ROOT / m).is_file()],
         "datasets": {},
         "runs": {},
     }
@@ -123,9 +139,10 @@ def main(argv: list[str] | None = None) -> int:
     precomputed_bytes = (json.dumps(build_precomputed(), indent=2) + "\n").encode("utf-8")
     precomputed_path = ASSETS_DIR / "precomputed.json"
 
+    pairs = active_sync_pairs()
     if args.check:
         mismatches = []
-        for src, dst in SYNC_PAIRS:
+        for src, dst in pairs:
             if not dst.is_file() or src.read_bytes() != dst.read_bytes():
                 mismatches.append(f"{dst.relative_to(REPO_ROOT)} != {src.relative_to(REPO_ROOT)}")
         if not precomputed_path.is_file() or precomputed_path.read_bytes() != precomputed_bytes:
@@ -133,14 +150,14 @@ def main(argv: list[str] | None = None) -> int:
         if mismatches:
             print("Demo asset check FAILED:\n  - " + "\n  - ".join(mismatches), file=sys.stderr)
             return 1
-        print("Demo asset check PASS: verbatim validate.py, CSVs, YAML, and precomputed.json match 100%.")
+        print("Demo asset check PASS: verbatim validate.py, helper modules, CSVs, YAML, and precomputed.json match 100%.")
         return 0
 
     ASSETS_DIR.mkdir(parents=True, exist_ok=True)
-    for src, dst in SYNC_PAIRS:
+    for src, dst in pairs:
         dst.write_bytes(src.read_bytes())
     precomputed_path.write_bytes(precomputed_bytes)
-    print(f"Synced {len(SYNC_PAIRS)} verbatim files and generated {precomputed_path.relative_to(REPO_ROOT)}.")
+    print(f"Synced {len(pairs)} verbatim files and generated {precomputed_path.relative_to(REPO_ROOT)}.")
     return 0
 
 

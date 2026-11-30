@@ -2,6 +2,9 @@
   "engine": "Cutover validate.py (real Python output)",
   "reference_date": "2026-11-25",
   "validate_sha256": "726b401a7a176a220369cfda23eb5272ffb00b02f02f6bb98b45dc1b19073981",
+  "python_modules": [
+    "validate.py"
+  ],
   "datasets": {
     "messy": {
       "label": "Messy Synthetic Export (AppFolio-style, 200 rows)",
