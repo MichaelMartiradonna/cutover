@@ -1,0 +1,135 @@
+{
+  "file": "hr_staffing_120.csv",
+  "data_records": 120,
+  "records_with_wrong_field_count": 1,
+  "columns": [
+    {
+      "name": "EmpNo",
+      "blank_values": 1,
+      "distinct_values": 117,
+      "every_value_distinct": false,
+      "value_shapes": {
+        "code (letters and digits)": 118
+      }
+    },
+    {
+      "name": "Emp Name",
+      "blank_values": 1,
+      "distinct_values": 118,
+      "every_value_distinct": true,
+      "value_shapes": {
+        "text": 118
+      }
+    },
+    {
+      "name": "Dept",
+      "blank_values": 1,
+      "distinct_values": 7,
+      "every_value_distinct": false,
+      "value_shapes": {
+        "text": 118
+      },
+      "listed_values": {
+        "Respiratory": 20,
+        "ICU": 19,
+        "Environmental Services": 18,
+        "Pharmacy": 16,
+        "Emergency": 16,
+        "Pediatrics": 15,
+        "Med-Surg": 14
+      }
+    },
+    {
+      "name": "Job Code",
+      "blank_values": 0,
+      "distinct_values": 6,
+      "every_value_distinct": false,
+      "value_shapes": {
+        "text": 101,
+        "code (letters and digits)": 18
+      },
+      "listed_values": {
+        "CNA": 26,
+        "RT": 23,
+        "RN-II": 20,
+        "EVS-1": 18,
+        "PHARM-TECH": 16,
+        "RN-III": 16
+      }
+    },
+    {
+      "name": "Hire Dt",
+      "blank_values": 0,
+      "distinct_values": 119,
+      "every_value_distinct": true,
+      "value_shapes": {
+        "date YYYY-MM-DD": 118,
+        "date with slashes": 1
+      }
+    },
+    {
+      "name": "Emp Status",
+      "blank_values": 0,
+      "distinct_values": 6,
+      "every_value_distinct": false,
+      "value_shapes": {
+        "text": 119
+      },
+      "listed_values": {
+        "Active": 89,
+        "Per Diem": 13,
+        "Leave": 10,
+        "Terminated": 5,
+        "active": 1,
+        "LOA": 1
+      }
+    },
+    {
+      "name": "FTE",
+      "blank_values": 0,
+      "distinct_values": 4,
+      "every_value_distinct": false,
+      "value_shapes": {
+        "decimal number": 119
+      },
+      "listed_values": {
+        "1.0": 49,
+        "0.9": 32,
+        "0.6": 25,
+        "0.0": 13
+      }
+    },
+    {
+      "name": "Shift",
+      "blank_values": 0,
+      "distinct_values": 3,
+      "every_value_distinct": false,
+      "value_shapes": {
+        "text": 119
+      },
+      "listed_values": {
+        "Day": 67,
+        "Evening": 27,
+        "Night": 25
+      }
+    },
+    {
+      "name": "License Exp",
+      "blank_values": 18,
+      "distinct_values": 97,
+      "every_value_distinct": false,
+      "value_shapes": {
+        "date YYYY-MM-DD": 101
+      }
+    },
+    {
+      "name": "Badge Notes",
+      "blank_values": 108,
+      "distinct_values": 4,
+      "every_value_distinct": false,
+      "value_shapes": {
+        "text": 11
+      }
+    }
+  ]
+}

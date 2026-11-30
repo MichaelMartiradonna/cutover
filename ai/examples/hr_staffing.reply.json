@@ -1,0 +1,6 @@
+{
+  "model": "qwen2.5:7b",
+  "recorded_on": "2026-11-25",
+  "prompt_sha256": "766ed0780f4d6d27d3fd24a227c7d2d7efc870eef2849334356dd555d71b178a",
+  "reply": "{\n  \"required\": [\"EmpNo\", \"Emp Name\", \"Dept\", \"Job Code\", \"Hire Dt\", \"Emp Status\", \"FTE\", \"Shift\"],\n  \"dates\": [\"Hire Dt\"],\n  \"enums\": [\n    {\"field\": \"Emp Status\", \"allowed\": [\"Active\", \"Per Diem\", \"Leave\", \"Terminated\", \"active\", \"LOA\"]},\n    {\"field\": \"Shift\", \"allowed\": [\"Day\", \"Evening\", \"Night\"]}\n  ],\n  \"unique\": [[\"EmpNo\", \"Emp Name\"]],\n  \"columns\": [\n    {\"from\": \"EmpNo\", \"to\": \"employee_id\"},\n    {\"from\": \"Emp Name\", \"to\": \"full_name\"},\n    {\"from\": \"Dept\", \"to\": \"department\"},\n    {\"from\": \"Job Code\", \"to\": \"job_code\"},\n    {\"from\": \"Hire Dt\", \"to\": \"hire_date\"},\n    {\"from\": \"Emp Status\", \"to\": \"employment_status\"},\n    {\"from\": \"FTE\", \"to\": \"fte\"},\n    {\"from\": \"Shift\", \"to\": \"shift\"},\n    {\"from\": \"License Exp\", \"to\": \"license_expires\"}\n  ],\n  \"constants\": [\n    {\"to\": \"source_system\", \"value\": \"HR System\"}\n  ],\n  \"drop\": [\"Badge Notes\"],\n  \"notes\": [\n    \"Check that 'Emp Status' values are correctly categorized and that 'Badge Notes' are not needed in the target system.\"\n  ]\n}"
+}
