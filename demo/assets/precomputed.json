@@ -1,9 +1,11 @@
 {
   "engine": "Cutover validate.py (real Python output)",
   "reference_date": "2026-11-25",
-  "validate_sha256": "726b401a7a176a220369cfda23eb5272ffb00b02f02f6bb98b45dc1b19073981",
+  "validate_sha256": "ca03ca737ed503290ac8cfce794c79c46675c6af2d48f802ef6f370334da9611",
   "python_modules": [
-    "validate.py"
+    "validate.py",
+    "approval.py",
+    "scorecard.py"
   ],
   "datasets": {
     "messy": {
