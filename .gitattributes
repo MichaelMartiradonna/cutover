@@ -3,3 +3,5 @@
 *.sha256 -text
 # The AI example drafts are compared byte for byte with a replay of the recorded model reply.
 ai/examples/** -text
+# demo/build_demo_assets.py --check compares the generated JSON byte for byte.
+demo/assets/precomputed.json -text
