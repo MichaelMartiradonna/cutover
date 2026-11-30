@@ -27,10 +27,11 @@ Each stage is one command, fail-closed, writing into the run directory. Rule IDs
 
 ### Run and outputs
 - Report every safely evaluable violation as one record in `rejects.csv`, header exactly `row,rule,why`; `why` explains the field failure or conflicting rows.
-- Any validation failure exits 1 and produces only the reject log: no clean CSV, no checksum, no partial handoff.
+- Any validation failure exits 1 and produces only the reject log (plus the scorecard, when requested): no clean CSV, no checksum, no partial handoff.
 - A passing run exits 0 and writes `clean.csv`, a header-only `rejects.csv`, and `clean.csv.sha256`.
 - `C001`: hash the final clean file bytes with SHA-256; checksum text is 64 lowercase hex characters, two spaces, `clean.csv`, and one LF.
 - Use a new local output directory for each run; never overwrite prior output. Source bytes stay unchanged.
+- Optional `--report-html PATH` writes a readiness scorecard for a passing or a rejected run: records, valid records, valid-row rate (rounded down; "not measured" after a file-level fault), faults grouped by rule, a SHA-256 manifest of the source, the rules file and every file the run wrote, and a sign-off block. It is written last and never changes the exit code's meaning or the other outputs. The path must end in `.html`, must not exist, and its folder must exist (or be the run directory); otherwise exit 2 before anything is created. A rejected run's scorecard says "Not ready" and offers only a "fault list received" signature.
 - `I001`: read/write failure exits 2; log row 0 if possible, otherwise report a clear console error. Cleanup after a write failure is best effort and can itself fail, leaving a clean file or checksum behind. Exit 2 means the run failed; do not use any leftover files from that run.
 - Reject, do not repair: no trimming output, recasing, filling fields, date reinterpretation, enum mapping, deduplication, or force-pass option. Human review resolves input before rerunning.
 

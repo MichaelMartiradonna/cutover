@@ -18,16 +18,17 @@
 - `clean.csv`, `clean.csv.sha256`: the validated snapshot and its checksum (64 lowercase hex, two spaces, file name, LF).
 - `target.csv`, `target.csv.sha256`, `mapping_report.csv` (`target_column,source_column,kind,rows,note`; `kind` is `rename`, `constant`, `drop`, or on refusal `error`).
 - `reconciliation.md`: check table and `Verdict:` line. `upload_report.md`: hashes, sizes, and `Verdict:` line.
+- Optional, when `validate.py` gets `--report-html PATH` (usually `RUN/scorecard.html`): the readiness scorecard, a self-contained HTML page rendered by `scorecard.py`. It summarizes the validation stage and is not an approval.
 
 ## Fail closed
-- Exit 0 means every check in that stage passed and all of its outputs are complete. Exit 1 means the stage rejected or refused: validate writes only `rejects.csv`; map writes only an `error` report; reconcile and upload write a FAIL report. Exit 2 means the run itself failed (invocation, configuration, I/O): use nothing from it.
+- Exit 0 means every check in that stage passed and all of its outputs are complete. Exit 1 means the stage rejected or refused: validate writes only `rejects.csv` (and the scorecard, if requested); map writes only an `error` report; reconcile and upload write a FAIL report. Exit 2 means the run itself failed (invocation, configuration, I/O): use nothing from it.
 - Never emit a valid-row subset from a rejected input, and never let a later stage consume an unvalidated or altered file (map and reconcile verify sidecars before reading; upload verifies before uploading).
 - After a write failure, the stage attempts to remove its own partial data files (`clean.csv`/checksum, `target.csv`/checksum). Cleanup is best effort and can itself fail, leaving files behind; both the original failure and any cleanup failure go to stderr, and an `I001` row is logged when possible.
 - `validate.py` requires a fresh output directory; the later stages create the directory only when they have something to write and refuse to run if any of their own output files already exists. The upload stage also refuses an existing S3 object. Prior output is never overwritten; the source CSV is never modified.
 - There is no force flag, no quiet success summary, and no automatic retry. A human reviews the log, edits a separate copy of the input, and reruns into a new run directory.
 
 ## File layout
-- `validate.py`, `map.py`, `reconcile.py`, `upload_s3.py`: the four stages. `viewer.py`: read-only, single-page viewer of a run directory on `127.0.0.1`; shows clean rows, reject rows, checksums, and, when present, target rows, the mapping report, `reconciliation.md`, and `upload_report.md`. It never runs a stage or changes files.
+- `validate.py`, `map.py`, `reconcile.py`, `upload_s3.py`: the four stages. `viewer.py`: read-only, single-page viewer of a run directory on `127.0.0.1`; shows clean rows, reject rows, checksums, and, when present, target rows, the mapping report, `reconciliation.md`, and `upload_report.md`. It never runs a stage or changes files. `scorecard.py`: renders the readiness scorecard for `validate.py --report-html`; no command line of its own.
 - `rules/tenants.yaml` (the original five checks as configuration; the default), `rules/parts.yaml`.
 - `mappings/tenants_appfolio_to_import.yaml`, `mappings/parts_legacy_to_cloud.yaml`.
 - `data/fake_tenants.csv`, `data/accepted.csv`: the original small fixtures. `data/examples/*.csv`: generated 200-row tenant and 150-row parts examples, raw (with faults) and `_reviewed`. `tools/make_examples.py`: the seeded generator; its docstring documents every fault.

@@ -95,6 +95,24 @@ Verdict: PASS (14 checks, 0 failed)
 
 `$run/raw` holds only `rejects.csv`: a rejected file gets no clean CSV and no checksum, not even for its 188 good rows. `$run/reviewed` holds the full chain: `clean.csv` (byte-for-byte copy of the reviewed input), `clean.csv.sha256`, `target.csv` (renamed and reordered, plus the declared constant column `Source System`), `target.csv.sha256`, `mapping_report.csv`, and `reconciliation.md`. Open it in the read-only viewer with `python viewer.py "$run/reviewed"`.
 
+### Readiness scorecard for the customer
+
+Add `--report-html` to the validate step and Cutover also writes a one-page scorecard the customer can read and sign: how many records passed, the valid-row rate, every blocking fault grouped by rule, a SHA-256 manifest of the source, the rules file and every file the run wrote, and a sign-off block. It's a single HTML file with no scripts or outside links, so it can be emailed, archived or printed to PDF.
+
+```powershell
+$run = "output/tenants-$([guid]::NewGuid().ToString('N'))"
+python validate.py data/examples/tenants_appfolio_200.csv --rules rules/tenants.yaml --out "$run/raw" --report-html "$run/raw/scorecard.html"
+"Exit code: $LASTEXITCODE"
+python validate.py data/examples/tenants_appfolio_200_reviewed.csv --rules rules/tenants.yaml --out "$run/reviewed" --report-html "$run/reviewed/scorecard.html"
+"Exit code: $LASTEXITCODE"
+```
+
+The exit codes are the same as without the flag (1, then 0); the flag adds a file and changes nothing else. The raw export's scorecard reads **Not ready**: 200 records, 188 valid, a 94.0% valid-row rate, 12 blocking faults (4 `U001`, 2 each of `D001`, `E001`, `R001`, 1 each of `D002` and `F003`), and only a "fault list received" signature, because a rejected file can't be approved. The reviewed copy's scorecard reads **Ready for mapping** at 100.0%, and its manifest lists `clean.csv` with the same SHA-256 as `clean.csv.sha256`. Go-live sign-off is still [RUNBOOK.md](RUNBOOK.md); the scorecard covers the validation stage only.
+
+| Rejected export | Reviewed copy |
+|---|---|
+| [![Scorecard for the rejected tenant export: not ready, 94.0% valid](docs/scorecard-not-ready.png)](docs/scorecard-not-ready.png) | [![Scorecard for the reviewed tenant export: ready for mapping, 100.0% valid](docs/scorecard-ready.png)](docs/scorecard-ready.png) |
+
 ## Example 2: parts (legacy PLM parts list to a cloud parts table, with S3 upload)
 
 `data/examples/parts_legacy_150.csv` is a 150-row legacy engineering parts list with 10 deliberate faults. The mapping drops the legacy `unit` column explicitly (an unmapped column is refused unless it is listed under `drop:`) and adds a constant `source_system`.
@@ -207,7 +225,7 @@ The sections below are the detailed contract. [checks.md](checks.md) is the revi
 
 ### Validation stage (`validate.py`)
 
-`python validate.py SOURCE.csv --rules rules/<name>.yaml --out NEW_DIRECTORY` validates one CSV against a rule set, blocks the handoff if any check fails, and otherwise writes an unchanged clean CSV plus a checksum. With no `--rules`, it loads `rules/tenants.yaml`, which holds the original five tenant checks:
+`python validate.py SOURCE.csv --rules rules/<name>.yaml --out NEW_DIRECTORY` validates one CSV against a rule set, blocks the handoff if any check fails, and otherwise writes an unchanged clean CSV plus a checksum. With no `--rules`, it loads `rules/tenants.yaml`, which holds the original five tenant checks. The optional `--report-html PATH` also writes the readiness scorecard (contract in [checks.md](checks.md); the path must end in `.html` and must not exist, or the run stops with exit 2 before anything is created):
 
 1. **Required unit:** reject blank or whitespace-only units.
 2. **Required name:** reject blank or whitespace-only names.
@@ -361,4 +379,4 @@ The toolkit accepts only fictional CSVs shaped by a reviewed rules file. It does
 python -m unittest discover -s tests -v
 ```
 
-`tests/test_validate.py` holds the three original tests (accepted input, every reject reason and failure boundary, and checksum correctness across two fresh runs) and is unchanged; `test_rules_config.py` reruns it and checks rules loading; `test_make_examples.py` checks the generator is deterministic and the reject counts are as documented; `test_map.py`, `test_reconcile.py`, and `test_upload_s3.py` cover the later stages. The S3 tests run against a mocked S3 when `boto3` and `moto[s3]` are installed and are skipped otherwise; a second set runs the same scenarios against an in-memory stub with no extras. Tests use temporary directories and control the local date as `2026-10-18`.
+`tests/test_validate.py` holds the three original tests (accepted input, every reject reason and failure boundary, and checksum correctness across two fresh runs) and is unchanged; `test_rules_config.py` reruns it and checks rules loading; `test_make_examples.py` checks the generator is deterministic and the reject counts are as documented; `test_map.py`, `test_reconcile.py`, and `test_upload_s3.py` cover the later stages; `test_scorecard.py` covers `--report-html` (both example verdicts, the manifest hashes, that the flag changes no other output, bad report paths, escaping, and the rounding of the valid-row rate). The S3 tests run against a mocked S3 when `boto3` and `moto[s3]` are installed and are skipped otherwise; a second set runs the same scenarios against an in-memory stub with no extras. Tests use temporary directories and control the local date as `2026-10-18`.

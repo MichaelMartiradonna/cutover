@@ -10,6 +10,17 @@ This runbook shows how to run Cutover's full validation, mapping, reconciliation
   - `s3:ListBucket` is granted on `arn:aws:s3:::<BUCKET_NAME>` so S3 returns `404 NotFound` (rather than `403 AccessDenied`) when `upload_s3.py` runs `HeadObject` on a brand-new key that does not exist yet.
   - `s3:DeleteObject`, writes outside `cutover-runs/*`, and access to any other bucket are denied by default.
 
+### Trade-off: why `s3:ListBucket` covers the whole bucket
+
+Before uploading, `upload_s3.py` asks S3 whether the key already exists (`HeadObject`) so it never overwrites anything. S3 only answers that question honestly for callers who hold `s3:ListBucket` on the bucket: with it, a missing key returns `404 Not Found`; without it, S3 returns `403 Access Denied` for a missing key too, so it doesn't reveal which keys exist. `upload_s3.py` treats only a 404 as "safe to upload". A 403 stops the stage with exit 2, because it can't tell "missing" from "not allowed". Without `ListBucket`, every upload to a new key would therefore refuse, safely but uselessly.
+
+What it costs: the role can list the **names** (not the contents) of every object in the bucket, including keys outside `cutover-runs/`. It still can't read, write or delete anything outside the prefix.
+
+Tighter options, and what each would cost:
+- **A dedicated bucket for Cutover runs** (recommended for a real customer). Whole-bucket listing then exposes nothing but this tool's own run files. It costs one more bucket to create and tag.
+- **A prefix condition on `ListBucket`** (`"Condition": {"StringLike": {"s3:prefix": ["cutover-runs/*"]}}`). Listing would be limited to the prefix. Not tested in this build: AWS documents the 404/403 rule in terms of `ListBucket` on the bucket, and a `HeadObject` request carries no `s3:prefix` value, so the condition may not match and S3 may fall back to 403. If so, the upload stage refuses with exit 2. That's safe, but it breaks the upload, so test it in a sandbox account before relying on it.
+- **Drop the overwrite check.** Not an option here: refusing to overwrite an existing object is part of Cutover's fail-closed contract.
+
 ## 1. AWS Prerequisites
 
 Create these resources in your AWS account (for example in `us-east-2` or `us-east-1`), replacing `<BUCKET_NAME>` with a globally unique bucket name:
