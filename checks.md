@@ -5,7 +5,7 @@ Each stage is one command, fail-closed, writing into the run directory. Rule IDs
 ## Stage 1: validate (`validate.py SOURCE.csv --rules rules/<name>.yaml --out RUN`)
 
 ### Rules file contract
-- Exactly these keys: `header`, `required`, `dates`, `enums`, `unique`, `encoding`. Unknown or missing keys exit 2 at load, before the output directory exists.
+- Exactly these keys: `header`, `required`, `dates`, `enums`, `unique`, `encoding`, plus an optional `approval:` block (see the approval gate below). Unknown or missing keys exit 2 at load, before the output directory exists.
 - `header`: the exact, ordered column list; no repeats. Every column named by another rule must be in it, or load exits 2.
 - `dates` entries are `{field, max: today}`; `enums` entries are `{field, allowed: [..]}` with at least one allowed value; `unique` is a list of column lists; `encoding` is `utf-8-no-bom`. Any other value exits 2. Never guess.
 - With no `--rules`, `rules/tenants.yaml` is used: header `unit,name,move_in_date,status`, required unit and name, date `move_in_date`, enum `status` in `active|notice|vacant`, unique `(unit, name)`.
@@ -37,7 +37,7 @@ Each stage is one command, fail-closed, writing into the run directory. Rule IDs
 
 ## Stage 2: map (`map.py RUN/clean.csv --mapping mappings/<name>.yaml --out RUN`)
 
-- Mapping file keys: `source_header`, `target_header`, `columns` (each `{from, to}`), optional `constants` (each `{to, value}`, value a quoted string), optional `drop`. Unknown keys, wrong types, a `from` not in `source_header`, a `to` not in `target_header`, a target assigned twice, or a column both mapped and dropped exit 2 at load.
+- Mapping file keys: `source_header`, `target_header`, `columns` (each `{from, to}`), optional `constants` (each `{to, value}`, value a quoted string), optional `drop`, optional `approval:` block (see the approval gate below). Unknown keys, wrong types, a `from` not in `source_header`, a `to` not in `target_header`, a target assigned twice, or a column both mapped and dropped exit 2 at load.
 - Input gate: the input's `.sha256` sidecar must exist, be well formed, name the input file, and match the input bytes. Otherwise exit 1 with an `error` row; the input is not the validated clean file.
 - Completeness gate: every source column is mapped or listed under `drop`; every target column has exactly one source or one constant. Otherwise exit 1 with one `error` row per problem.
 - The input header must equal `source_header`; every record must have the header's field count; malformed CSV is refused. Exit 1 with an `error` row.

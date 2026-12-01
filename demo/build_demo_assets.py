@@ -1,6 +1,6 @@
 """Sync verbatim Cutover assets into demo/assets/ and precompute exact validate.py runs.
 
-Guarantees byte-for-byte parity between Cutover's real `validate.py`, sample CSVs,
+Keeps byte-for-byte parity between Cutover's real `validate.py`, sample CSVs,
 and `demo/assets/`. Also generates `demo/assets/precomputed.json` by invoking the
 real `validate._validate()` function across every rule-toggle combination (2^4 = 16)
 for both committed synthetic AppFolio-style tenant exports.
@@ -38,7 +38,7 @@ SYNC_PAIRS = [
     ),
 ]
 
-# Optional core modules imported by validate.py once scorecard (D-7) and AI approval gate (A1) merge to main.
+# Core modules validate.py imports; synced and loaded into Pyodide when present.
 OPTIONAL_PY_MODULES = [
     "approval.py",
     "scorecard.py",
@@ -82,7 +82,8 @@ def build_precomputed() -> dict:
     output: dict = {
         "engine": "Cutover validate.py (real Python output)",
         "reference_date": REFERENCE_DATE.isoformat(),
-        "validate_sha256": sha256_bytes((REPO_ROOT / "validate.py").read_bytes()),
+        # Hash with LF line endings so the value is the same on every checkout (Windows git may write CRLF).
+        "validate_sha256": sha256_bytes((REPO_ROOT / "validate.py").read_bytes().replace(b"\r\n", b"\n")),
         "python_modules": ["validate.py"] + [m for m in OPTIONAL_PY_MODULES if (REPO_ROOT / m).is_file()],
         "datasets": {},
         "runs": {},

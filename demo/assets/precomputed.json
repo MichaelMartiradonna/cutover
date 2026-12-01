@@ -1,7 +1,7 @@
 {
   "engine": "Cutover validate.py (real Python output)",
   "reference_date": "2026-11-25",
-  "validate_sha256": "ca03ca737ed503290ac8cfce794c79c46675c6af2d48f802ef6f370334da9611",
+  "validate_sha256": "4983a3cc2711603b32c2b43f15e7085bb353c7105a038e23c18540ec07a11864",
   "python_modules": [
     "validate.py",
     "approval.py",

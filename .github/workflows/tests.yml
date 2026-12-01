@@ -23,3 +23,5 @@ jobs:
           pip install -r requirements.txt boto3 "moto[s3]"
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
+      - name: Run HubSpot destination and browser demo tests
+        run: python -m unittest -v destinations/hubspot/test_push_hubspot.py demo/test_demo_assets.py
