@@ -38,6 +38,7 @@ def chat(host: str, model: str, system: str, user: str, schema: dict, timeout: f
     request = urllib.request.Request(f"{host.rstrip('/')}/api/chat", data=body,
                                      headers={"Content-Type": "application/json"})
     try:
+        # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected  # check_local() enforces http:// on loopback only
         with urllib.request.urlopen(request, timeout=timeout) as response:
             payload = json.load(response)
     except urllib.error.HTTPError as error:

@@ -234,6 +234,7 @@ Sign-off for a real cutover follows [RUNBOOK.md](RUNBOOK.md): pre-checks, dry ru
 - **HubSpot API destination:** [destinations/hubspot/README.md](destinations/hubspot/README.md): pushes a validated `clean.csv` to a HubSpot test account through the CRM v3 API only after its checksum matches, upserts by a unique key so a re-run creates no duplicates, and counts what landed by status through the Search API.
 - **Click-and-try browser demo:** [demo/README.md](demo/README.md): runs this same `validate.py` in the browser with Pyodide on the example files, with rules you can switch on and off. No uploads, no server.
 - **AI in a box (a model drafts, a person approves):** [ai/README.md](ai/README.md): a local model (`qwen2.5:7b` via Ollama) drafts the rules and mapping for a synthetic hospital-style HR/staffing export from a column profile, never from records. Cutover refuses the drafts until a named person approves them, and again if anything changes after approval. On the example, review fixed two model mistakes that would have let 4 bad records through.
+- **AI failure log:** [docs/ai-failure-log.md](docs/ai-failure-log.md): a running record of real cases where AI-drafted code, IaC, or documentation misfired across this portfolio, and the deterministic check or audit that caught each one.
 
 ## What it refuses to do
 

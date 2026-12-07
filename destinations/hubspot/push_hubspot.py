@@ -282,9 +282,12 @@ def urllib_transport(
     payload: dict | None,
     headers: dict[str, str],
 ) -> HttpResponse:
+    if not url.startswith("https://"):
+        raise HubSpotConfigError(f"Refusing non-HTTPS HubSpot URL: {url!r}")
     data = json.dumps(payload).encode("utf-8") if payload is not None else None
     req = urllib.request.Request(url, data=data, headers=headers, method=method)
     try:
+        # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected  # https:// scheme enforced above
         with urllib.request.urlopen(req, timeout=30) as resp:
             raw = resp.read().decode("utf-8")
             parsed = json.loads(raw) if raw.strip() else {}

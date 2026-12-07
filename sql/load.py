@@ -35,15 +35,18 @@ def load(conn: sqlite3.Connection, table: str, path: Path) -> int:
             if not NAME.match(column) or column in ("record_no", "extra_fields"):
                 raise ValueError(f"{path}: header column {column!r} is not a plain SQL name")
         columns = ", ".join(f'"{c}" TEXT' for c in header)
-        conn.execute(f'DROP TABLE IF EXISTS "{table}"')
-        conn.execute(f'CREATE TABLE "{table}" (record_no INTEGER PRIMARY KEY, {columns}, extra_fields INTEGER NOT NULL)')
+        # table and column identifiers are allowlisted by NAME (^[A-Za-z_][A-Za-z0-9_]*$); values use ? placeholders
+        conn.execute(f'DROP TABLE IF EXISTS "{table}"')  # nosemgrep: python.lang.security.audit.formatted-sql-query.formatted-sql-query, python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query
+        conn.execute(f'CREATE TABLE "{table}" (record_no INTEGER PRIMARY KEY, {columns}, extra_fields INTEGER NOT NULL)')  # nosemgrep: python.lang.security.audit.formatted-sql-query.formatted-sql-query, python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query
         marks = ", ".join("?" for _ in range(len(header) + 2))
         rows = 0
         for record in reader:
             record_no = reader.line_num  # equals the record number while no field spans lines
             values = record[: len(header)] + [None] * (len(header) - len(record))
-            conn.execute(f'INSERT INTO "{table}" VALUES ({marks})',
-                         [record_no, *values, max(0, len(record) - len(header))])
+            conn.execute(  # nosemgrep: python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query
+                f'INSERT INTO "{table}" VALUES ({marks})',
+                [record_no, *values, max(0, len(record) - len(header))],
+            )
             rows += 1
     return rows
 
