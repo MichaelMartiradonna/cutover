@@ -19,6 +19,11 @@ Zero invented entries. Every case below corresponds to a real commit or pre-push
 | 5 | 2026-11-30 / 12-01 | `cutover` (`demo/`) | CRLF vs. LF checkout line endings caused SHA-256 hash drift on demo assets | Fresh Windows checkout test + cross-platform pre-push review | `.gitattributes` `-text` on `precomputed.json` (`9d26fdf`) + LF-normalized hashing in `build_demo_assets.py` (`b1e513a`) |
 | 6 | 2026-12-01 | Public portfolio & docs | Compressed Salesforce + HubSpot destinations into "Salesforce and HubSpot API" / "200 contacts each" | Read-only cross-audit against committed code and screenshots | Corrected all surfaces to "Salesforce (Data Import Wizard) and HubSpot API loads" / "200 records each" |
 | 7 | 2026-12-06 | 5 pinned repos (CI / IaC) | Mutable GitHub Action tags (`@v4`/`@v5`), missing CloudTrail log validation & SNS encryption, unvalidated `urllib` scheme | Automated Semgrep (`p/default`) + Trivy (`fs`) security gate rollout | SHA-pinned every action; added CloudTrail log validation, SNS/S3 encryption, `https://` check in `push_hubspot.py` |
+| 8 | 2026-11-25 | `intake-webhook` | Postman tests hard-coded calendar dates and would start failing in mid-December | Pre-push review: worked out the date each test would start failing | Dates now set relative to the run (today + 30 days) by a collection pre-request script (`513d48c`) |
+| 9 | 2026-11-25 | `ames-housing-mlops` (`bi/`) | Dashboard "Key Findings" presented explanations nobody had measured as findings | Pre-push review: checked each claim against the exported data | Replaced with measured figures (`1c6d5e0`) |
+| 10 | 2026-11-30 | `intake-webhook` (onboarding runner) | Runner listened on `0.0.0.0` with no auth while its log said `127.0.0.1`; unexpected exit codes still reached the CRM push | Independent cross-check of the other agent's build | Loopback by default, required token, push only on exit `0`, timeouts caught (`b923819`, squash-merged as `459ded5`) |
+| 11 | 2026-11-30 | `aws-cloud-guardrail` | Unredacted screenshot left as a leftover git object; README said "least-privilege" while IAM allowed every Bedrock model; unconfirmed cause stated as fact | Independent cross-check (git object check + IAM vs. README) | Object purged and checked gone; IAM limited to one model; README reworded; timeouts and input checks added (`4b671a4`) |
+| 12 | 2026-11-30 | `seeform-services` | Services page: made-up "Most Requested" badge, unapproved prices, a false work-history claim, unsupported absolutes; deploy would have published the test file | Independent cross-check of copy against approved facts | Copy rewritten; only `public/` is deployed (`8c21846`) |
 
 ---
 
@@ -68,3 +73,37 @@ Zero invented entries. Every case below corresponds to a real commit or pre-push
   - `cutover/destinations/hubspot/push_hubspot.py`'s `urllib_transport()` relied on caller-side URL construction rather than enforcing `https://` directly before calling `urllib.request.urlopen()` (which otherwise supports `file://`).
 - **What caught it:** Rolling out automated **Gitleaks** (secrets), **Semgrep** (`p/default` SAST), and **Trivy** (`vuln,misconfig,secret`) security gates across all 5 repositories.
 - **Fix:** Pinned every third-party GitHub Action to a full 40-character commit SHA with version comments; enabled `enable_log_file_validation = true`, `kms_master_key_id = "alias/aws/sns"`, and explicit SSE-S3 (`AES256`) in Terraform; enforced `url.startswith("https://")` inside `urllib_transport()`; and documented legitimate false-positive / ephemeral-demo KMS CMK cost trade-offs inline.
+
+### 8. Hard-Coded Test Dates That Would Expire (2026-11-25)
+- **Where:** `intake-webhook` — `postman/intake-webhook.postman_collection.json` (`513d48c`).
+- **What misfired:** The Postman collection checked the intake workflow's move-in date rule using fixed calendar dates (`2026-12-15`, `-18`, `-20`, `-22`). Because the rule rejects past dates, once those dates went by the valid-intake test would start failing on `D002` and another test would return 4 errors instead of 3. The suite was green on build day and would have failed on its own within weeks.
+- **What caught it:** Pre-push review that worked out, for each request, the date it would start failing.
+- **Fix:** A collection pre-request script sets `{{futureDate}}` (today + 30 days), and the sample payload moved to a far-future date. Newman: 9/9 requests, 18/18 assertions.
+
+### 9. Guesses Presented as Dashboard Findings (2026-11-25)
+- **Where:** `ames-housing-mlops` — `bi/README.md` (`1c6d5e0`).
+- **What misfired:** The Tableau dashboard's Key Findings explained each neighborhood's model error with plausible-sounding claims nobody had measured, such as *"older, heterogeneous homes with wide price spread"*, *"luxury price tier drives larger absolute dollar swings"* and *"uniform housing stock yields tight predictions."* The numbers were right; the explanations behind them were invented.
+- **What caught it:** Pre-push review that checked every figure and every explanation against the exported dataset.
+- **Fix:** Replaced the guesses with measured facts. For example, Crawford's median percentage error is 19.5% vs. 6.8% across all held-out homes, its median year built is 1940, and the model under-predicts there by $29,030 on average.
+
+### 10. Unauthenticated Network Bind and Wrong Exit-Code Check in the Onboarding Runner (2026-11-30)
+- **Where:** `intake-webhook` — `pipeline/onboarding_runner.py` (`b923819`, squash-merged to `main` as `459ded5`).
+- **What misfired:** The local runner that chains intake → Cutover validation → HubSpot push defaulted to `--host 0.0.0.0` with no authentication, while its startup message said it was listening on `127.0.0.1`. Any machine on the local network could call `POST /run`, which triggers live CRM writes when a token is exported. Separately, the validation step only stopped on exit codes `1` and `2`, so any other non-zero exit went on to the HubSpot push, and `subprocess.TimeoutExpired` was never caught.
+- **What caught it:** Independent cross-check of the other AI agent's branch before merge.
+- **Fix:** Loopback bind by default; binding to any other address is refused unless `ONBOARDING_RUNNER_TOKEN` is set; `X-Runner-Token` is checked with `hmac.compare_digest`; the push runs only when `returncode == 0`; timeouts are caught; and absolute local paths no longer appear in API responses. Pipeline tests 5/5.
+
+### 11. Leftover Unredacted Screenshot in Git, Plus IaC Claims the Code Didn't Back (2026-11-30)
+- **Where:** `aws-cloud-guardrail` — git object store, `terraform/main.tf`, `lambdas/security_detector/handler.py`, `README.md` (`4b671a4`).
+- **What misfired:**
+  - An earlier, unredacted version of a live-test screenshot was still in the repo as a leftover git object. It was not on `main`, so a push would not send it, but any copy of the folder would include it.
+  - The README called the Lambda's IAM "least-privilege", but the policy allowed `bedrock:*::foundation-model/*`.
+  - The README stated a cause for a Bedrock `ValidationException` that nobody had actually confirmed.
+  - The detector alerted on failed API calls (events with `errorCode`), used default Bedrock timeouts inside a 30 s Lambda, and passed unchecked security group and region IDs into the prompt and the rollback command.
+- **What caught it:** Independent cross-check: a git object-store check, and comparing the IAM policy with the README's claims.
+- **Fix:** Purged the object (`git reflog expire` + `git gc --prune=now`) and confirmed it was gone (`git cat-file -e` fails); limited IAM to `amazon.nova-micro-v1:0`; reworded the README to "not diagnosed further"; skipped failed calls; set Bedrock timeouts to 3 s / 8 s; validated IDs with regexes; and parsed `ModifySecurityGroupRules`. Tests 8/8 + `terraform validate`.
+
+### 12. Made-Up Social Proof and Unapproved Claims on a Services Page (2026-11-30)
+- **Where:** `seeform-services` — `index.html` → `public/index.html` (`8c21846`).
+- **What misfired:** The AI-built landing page had a "Most Requested" badge with no data behind it, dollar price ranges the owner had never approved, an About line that contradicted the owner's actual, ongoing work history, and unsupported absolutes (*"Without Losing a Single Client Record"*, *"zero leads vanish"*, *"Under 60 Seconds"*). Its deploy instructions also published the repo root, which would have put an internal test file on the live site.
+- **What caught it:** Independent cross-check of every claim on the page against approved facts and the projects it described.
+- **Fix:** Removed the badge, prices and absolutes, and switched to "Flat-fee scope" (owner-approved); corrected the career line; deployed only `public/`; and fixed the accent color to meet WCAG AA contrast. Site tests 5/5.
