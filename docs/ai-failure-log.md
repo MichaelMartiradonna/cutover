@@ -23,7 +23,7 @@ Zero invented entries. Every case below corresponds to a real commit or pre-push
 | 9 | 2026-11-25 | `ames-housing-mlops` (`bi/`) | Dashboard "Key Findings" presented explanations nobody had measured as findings | Pre-push review: checked each claim against the exported data | Replaced with measured figures (`1c6d5e0`) |
 | 10 | 2026-11-30 | `intake-webhook` (onboarding runner) | Runner listened on `0.0.0.0` with no auth while its log said `127.0.0.1`; unexpected exit codes still reached the CRM push | Independent cross-check of the other agent's build | Loopback by default, required token, push only on exit `0`, timeouts caught (`b923819`, squash-merged as `459ded5`) |
 | 11 | 2026-11-30 | `aws-cloud-guardrail` | Unredacted screenshot left as a leftover git object; README said "least-privilege" while IAM allowed every Bedrock model; unconfirmed cause stated as fact | Independent cross-check (git object check + IAM vs. README) | Object purged and checked gone; IAM limited to one model; README reworded; timeouts and input checks added (`4b671a4`) |
-| 12 | 2026-11-30 | `seeform-services` | Services page: made-up "Most Requested" badge, unapproved prices, a false work-history claim, unsupported absolutes; deploy would have published the test file | Independent cross-check of copy against approved facts | Copy rewritten; only `public/` is deployed (`8c21846`) |
+| 12 | 2026-11-30 | `seeform-services` | Services page: made-up "Most Requested" badge, unapproved prices, an About line that got the owner's current work wrong, unsupported absolutes; deploy would have published the test file | Independent cross-check of copy against approved facts | Copy rewritten; only `public/` is deployed (`8c21846`) |
 
 ---
 
